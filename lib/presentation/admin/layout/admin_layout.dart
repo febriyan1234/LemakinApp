@@ -15,6 +15,7 @@ import '../auth/cubit/admin_auth_state.dart';
 import '../auth/ui/admin_login_page.dart';
 import '../../../core/widgets/gradient_button.dart';
 import '../../../core/widgets/app_loading_indicator.dart';
+import '../../../core/routes/app_routes.dart';
 
 class AdminLayout extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
@@ -143,6 +144,8 @@ class _AdminHeader extends StatelessWidget {
                 _showSettingsDialog(context);
               } else if (val == 3) {
                 _showLogoutConfirmDialog(context);
+              } else if (val == 4) {
+                context.push(AppRoutes.adminLandingConfig);
               }
             },
             itemBuilder: (context) => [
@@ -153,6 +156,16 @@ class _AdminHeader extends StatelessWidget {
                     Icon(Icons.person_outline, size: 18),
                     SizedBox(width: 10),
                     Text('My Profile'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 4,
+                child: Row(
+                  children: [
+                    Icon(Icons.dashboard_customize_outlined, size: 18, color: AppColors.primary),
+                    SizedBox(width: 10),
+                    Text('Landing Page Config'),
                   ],
                 ),
               ),
@@ -291,6 +304,18 @@ class _SidebarContent extends StatelessWidget {
           ),
           _buildSidebarItem(
             context,
+            icon: Icons.dashboard_customize_outlined,
+            label: 'Landing Config',
+            index: -1,
+            onCustomTap: () {
+              if (Scaffold.of(context).hasDrawer) {
+                Navigator.pop(context);
+              }
+              context.push(AppRoutes.adminLandingConfig);
+            },
+          ),
+          _buildSidebarItem(
+            context,
             icon: Icons.settings,
             label: 'Settings',
             index: -1,
@@ -318,10 +343,11 @@ class _SidebarContent extends StatelessWidget {
     required int index,
     bool isLogout = false,
     bool isSettings = false,
+    VoidCallback? onCustomTap,
   }) {
     // Determine active route
     final bool isActive =
-        !isLogout && !isSettings && navigationShell.currentIndex == index;
+        !isLogout && !isSettings && onCustomTap == null && navigationShell.currentIndex == index;
     final activeColor = AppColors.primary;
     final inactiveColor = Colors.white70;
 
@@ -329,7 +355,9 @@ class _SidebarContent extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       child: InkWell(
         onTap: () {
-          if (isLogout) {
+          if (onCustomTap != null) {
+            onCustomTap();
+          } else if (isLogout) {
             _showLogoutConfirmDialog(context);
           } else if (isSettings) {
             if (Scaffold.of(context).hasDrawer) {
@@ -350,7 +378,7 @@ class _SidebarContent extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: isActive
-                ? Colors.white.withOpacity(0.08)
+                ? Colors.white.withValues(alpha: 0.08)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
             border: isActive
@@ -734,7 +762,26 @@ void _showSettingsDialog(BuildContext context) {
           DateTime? closedUntil;
 
           String openingTime = '09:00';
-          String closingTime = '22:00';
+          String closingTime = '21:00';
+
+          String displayPhone = '0838-1930-9651';
+          String waNumber = '6283819309651';
+          String waMessage =
+              'Halo Admin Lemakin, saya ingin bertanya tentang menu dan pemesanan';
+          String instagramUrl = 'https://instagram.com/lemakin_';
+          String mapsUrl = 'https://maps.google.com/?q=Lemakin';
+
+          String shopeeFoodUrl =
+              'https://shopee.co.id/universal-link/now-food/shop/23483840?deep_and_deferred=1&shareChannel=whatsapp';
+          String grabFoodUrl =
+              'https://r.grab.com/g/6-20260811_155400_8094d016a858438cb4964fb57e401dc8_MEXMPS-6-C8DBATAYC7D2AN';
+          String goFoodUrl = 'https://gofood.link/a/UfsYYaJ';
+
+          String cateringTitle = 'Catering & Snack Box';
+          String cateringSubtitle =
+              'Menerima pesanan porsi besar untuk acara keluarga & kantor.';
+          String cateringWaMessage =
+              'Halo Admin Lemakin, saya ingin bertanya tentang pesanan Catering & Snack Box';
 
           if (snapshot.hasData && snapshot.data!.exists) {
             final sData = snapshot.data!.data() as Map<String, dynamic>? ?? {};
@@ -748,7 +795,31 @@ void _showSettingsDialog(BuildContext context) {
               closedUntil = DateTime.tryParse(sData['closedUntil'] as String);
             }
             openingTime = sData['openingTime'] as String? ?? '09:00';
-            closingTime = sData['closingTime'] as String? ?? '22:00';
+            closingTime = sData['closingTime'] as String? ?? '21:00';
+
+            displayPhone =
+                sData['displayPhone'] as String? ?? '0838-1930-9651';
+            waNumber = sData['waNumber'] as String? ?? '6283819309651';
+            waMessage = sData['waMessage'] as String? ??
+                'Halo Admin Lemakin, saya ingin bertanya tentang menu dan pemesanan';
+            instagramUrl = sData['instagramUrl'] as String? ??
+                'https://instagram.com/lemakin_';
+            mapsUrl = sData['mapsUrl'] as String? ??
+                'https://maps.google.com/?q=Lemakin';
+
+            shopeeFoodUrl = sData['shopeeFoodUrl'] as String? ??
+                'https://shopee.co.id/universal-link/now-food/shop/23483840?deep_and_deferred=1&shareChannel=whatsapp';
+            grabFoodUrl = sData['grabFoodUrl'] as String? ??
+                'https://r.grab.com/g/6-20260811_155400_8094d016a858438cb4964fb57e401dc8_MEXMPS-6-C8DBATAYC7D2AN';
+            goFoodUrl = sData['goFoodUrl'] as String? ??
+                'https://gofood.link/a/UfsYYaJ';
+
+            cateringTitle = sData['cateringTitle'] as String? ??
+                'Catering & Snack Box';
+            cateringSubtitle = sData['cateringSubtitle'] as String? ??
+                'Menerima pesanan porsi besar untuk acara keluarga & kantor.';
+            cateringWaMessage = sData['cateringWaMessage'] as String? ??
+                'Halo Admin Lemakin, saya ingin bertanya tentang pesanan Catering & Snack Box';
           }
 
           // Check if temp closed has expired
@@ -767,6 +838,17 @@ void _showSettingsDialog(BuildContext context) {
             initialClosedUntil: closedUntil,
             initialOpeningTime: openingTime,
             initialClosingTime: closingTime,
+            initialDisplayPhone: displayPhone,
+            initialWaNumber: waNumber,
+            initialWaMessage: waMessage,
+            initialInstagramUrl: instagramUrl,
+            initialMapsUrl: mapsUrl,
+            initialShopeeFoodUrl: shopeeFoodUrl,
+            initialGrabFoodUrl: grabFoodUrl,
+            initialGoFoodUrl: goFoodUrl,
+            initialCateringTitle: cateringTitle,
+            initialCateringSubtitle: cateringSubtitle,
+            initialCateringWaMessage: cateringWaMessage,
             sheetCtx: sheetCtx,
             parentCtx: context,
           );
@@ -784,6 +866,21 @@ class _SystemSettingsForm extends StatefulWidget {
   final DateTime? initialClosedUntil;
   final String initialOpeningTime;
   final String initialClosingTime;
+
+  final String initialDisplayPhone;
+  final String initialWaNumber;
+  final String initialWaMessage;
+  final String initialInstagramUrl;
+  final String initialMapsUrl;
+
+  final String initialShopeeFoodUrl;
+  final String initialGrabFoodUrl;
+  final String initialGoFoodUrl;
+
+  final String initialCateringTitle;
+  final String initialCateringSubtitle;
+  final String initialCateringWaMessage;
+
   final BuildContext sheetCtx;
   final BuildContext parentCtx;
 
@@ -795,6 +892,17 @@ class _SystemSettingsForm extends StatefulWidget {
     required this.initialClosedUntil,
     required this.initialOpeningTime,
     required this.initialClosingTime,
+    required this.initialDisplayPhone,
+    required this.initialWaNumber,
+    required this.initialWaMessage,
+    required this.initialInstagramUrl,
+    required this.initialMapsUrl,
+    required this.initialShopeeFoodUrl,
+    required this.initialGrabFoodUrl,
+    required this.initialGoFoodUrl,
+    required this.initialCateringTitle,
+    required this.initialCateringSubtitle,
+    required this.initialCateringWaMessage,
     required this.sheetCtx,
     required this.parentCtx,
   });
@@ -808,6 +916,21 @@ class _SystemSettingsFormState extends State<_SystemSettingsForm> {
   late TextEditingController logoController;
   late TextEditingController openingTimeController;
   late TextEditingController closingTimeController;
+
+  late TextEditingController displayPhoneController;
+  late TextEditingController waNumberController;
+  late TextEditingController waMessageController;
+  late TextEditingController instagramUrlController;
+  late TextEditingController mapsUrlController;
+
+  late TextEditingController shopeeFoodUrlController;
+  late TextEditingController grabFoodUrlController;
+  late TextEditingController goFoodUrlController;
+
+  late TextEditingController cateringTitleController;
+  late TextEditingController cateringSubtitleController;
+  late TextEditingController cateringWaMessageController;
+
   late bool isShopOpen;
   late bool isClosedTemporarily;
   DateTime? closedUntil;
@@ -824,6 +947,35 @@ class _SystemSettingsFormState extends State<_SystemSettingsForm> {
     closingTimeController = TextEditingController(
       text: widget.initialClosingTime,
     );
+
+    displayPhoneController = TextEditingController(
+      text: widget.initialDisplayPhone,
+    );
+    waNumberController = TextEditingController(text: widget.initialWaNumber);
+    waMessageController = TextEditingController(text: widget.initialWaMessage);
+    instagramUrlController = TextEditingController(
+      text: widget.initialInstagramUrl,
+    );
+    mapsUrlController = TextEditingController(text: widget.initialMapsUrl);
+
+    shopeeFoodUrlController = TextEditingController(
+      text: widget.initialShopeeFoodUrl,
+    );
+    grabFoodUrlController = TextEditingController(
+      text: widget.initialGrabFoodUrl,
+    );
+    goFoodUrlController = TextEditingController(text: widget.initialGoFoodUrl);
+
+    cateringTitleController = TextEditingController(
+      text: widget.initialCateringTitle,
+    );
+    cateringSubtitleController = TextEditingController(
+      text: widget.initialCateringSubtitle,
+    );
+    cateringWaMessageController = TextEditingController(
+      text: widget.initialCateringWaMessage,
+    );
+
     isShopOpen = widget.initialShopOpen;
     isClosedTemporarily = widget.initialClosedTemporarily;
     closedUntil = widget.initialClosedUntil;
@@ -835,6 +987,21 @@ class _SystemSettingsFormState extends State<_SystemSettingsForm> {
     logoController.dispose();
     openingTimeController.dispose();
     closingTimeController.dispose();
+
+    displayPhoneController.dispose();
+    waNumberController.dispose();
+    waMessageController.dispose();
+    instagramUrlController.dispose();
+    mapsUrlController.dispose();
+
+    shopeeFoodUrlController.dispose();
+    grabFoodUrlController.dispose();
+    goFoodUrlController.dispose();
+
+    cateringTitleController.dispose();
+    cateringSubtitleController.dispose();
+    cateringWaMessageController.dispose();
+
     super.dispose();
   }
 
@@ -872,6 +1039,26 @@ class _SystemSettingsFormState extends State<_SystemSettingsForm> {
     return null;
   }
 
+  Widget _buildSectionHeader(String title, IconData icon) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16.0, bottom: 8.0),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textDark,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isTempClosedNow =
@@ -879,467 +1066,628 @@ class _SystemSettingsFormState extends State<_SystemSettingsForm> {
         closedUntil != null &&
         closedUntil!.isAfter(DateTime.now());
 
-    return Padding(
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(widget.sheetCtx).size.height * 0.9,
+      ),
       padding: EdgeInsets.only(
         left: 24,
         right: 24,
-        top: 24,
+        top: 20,
         bottom: MediaQuery.of(widget.sheetCtx).viewInsets.bottom + 24,
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Bottom sheet drag handle indicator
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Drag handle
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 24),
-            const Center(
-              child: Text(
-                'System Settings',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark,
-                ),
-              ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'System Settings',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textDark,
             ),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6.0),
-              child: TextFormField(
-                controller: nameController,
-                decoration: InputDecoration(
-                  labelText: 'Restaurant Name',
-                  labelStyle: const TextStyle(fontSize: 12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                ),
-              ),
-            ),
-            const Center(
-              child: Text(
-                'Restaurant Logo',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: ListenableBuilder(
-                listenable: logoController,
-                builder: (context, _) {
-                  final hasLogo = logoController.text.isNotEmpty;
-                  return Container(
-                    height: 100,
-                    width: 100,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[50],
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.grey[200]!, width: 1.5),
-                      image: hasLogo
-                          ? DecorationImage(
-                              image: NetworkImage(logoController.text.trim()),
-                              fit: BoxFit.contain,
-                            )
-                          : null,
-                    ),
-                    child: !hasLogo
-                        ? Center(
-                            child: Icon(
-                              Icons.restaurant,
-                              color: Colors.grey[400],
-                              size: 32,
-                            ),
-                          )
-                        : null,
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6.0),
-              child: TextFormField(
-                controller: logoController,
-                decoration: InputDecoration(
-                  labelText: 'Logo URL',
-                  labelStyle: const TextStyle(fontSize: 12),
-                  hintText: 'Paste logo image link...',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Operational Status & Hours',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            SwitchListTile(
-              title: const Text('Store Status', style: TextStyle(fontSize: 14)),
-              subtitle: Text(
-                isShopOpen
-                    ? (isTempClosedNow
-                          ? 'Outlet Temporarily Closed until ${closedUntil!.hour.toString().padLeft(2, '0')}:${closedUntil?.minute.toString().padLeft(2, '0')}'
-                          : 'Store is OPEN for orders')
-                    : 'Store is CLOSED for orders',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: isTempClosedNow
-                      ? AppColors.error
-                      : AppColors.textSecondary,
-                  fontWeight: isTempClosedNow
-                      ? FontWeight.bold
-                      : FontWeight.normal,
-                ),
-              ),
-              value: isShopOpen,
-              onChanged: (val) {
-                setState(() {
-                  isShopOpen = val;
-                  if (!val) {
-                    isClosedTemporarily = false;
-                    closedUntil = null;
-                    selectedMinutes = null;
-                  }
-                });
-              },
-              activeColor: isTempClosedNow
-                  ? AppColors.error
-                  : AppColors.success,
-              contentPadding: EdgeInsets.zero,
-            ),
+          ),
+          const SizedBox(height: 2),
+          const Text(
+            'Kelola profil resto, status operasional, dan Landing Page',
+            style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 16),
 
-            if (isShopOpen) ...[
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.grey[50],
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey[200]!),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Temporarily Closed',
+          // Scrollable fields
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Dedicated Landing Config Page Link
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Icon(
+                            Icons.dashboard_customize,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Landing Page Config',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textDark,
+                                ),
+                              ),
+                              Text(
+                                'Halaman khusus dengan live preview & UI modern',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pop(widget.sheetCtx);
+                            widget.parentCtx.push(AppRoutes.adminLandingConfig);
+                          },
+                          style: TextButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                          ),
+                          child: const Text(
+                            'Buka',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // SECTION 1: PROFIL & OPERASIONAL RESTORAN
+                  _buildSectionHeader(
+                    'Profil & Operasional Resto',
+                    Icons.storefront,
+                  ),
+                  _buildSettingField(
+                    'Nama Restoran / Toko',
+                    nameController,
+                    hintText: 'Contoh: Lemakin Restaurant',
+                  ),
+
+                  // Logo Preview & Field
+                  const SizedBox(height: 8),
+                  Center(
+                    child: ListenableBuilder(
+                      listenable: logoController,
+                      builder: (context, _) {
+                        final hasLogo = logoController.text.trim().isNotEmpty;
+                        return Container(
+                          height: 80,
+                          width: 80,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[50],
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.grey[300]!,
+                              width: 1.5,
+                            ),
+                            image: hasLogo
+                                ? DecorationImage(
+                                    image: NetworkImage(
+                                      logoController.text.trim(),
+                                    ),
+                                    fit: BoxFit.contain,
+                                  )
+                                : null,
+                          ),
+                          child: !hasLogo
+                              ? Center(
+                                  child: Icon(
+                                    Icons.restaurant,
+                                    color: Colors.grey[400],
+                                    size: 28,
+                                  ),
+                                )
+                              : null,
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  _buildSettingField(
+                    'URL Logo Resto (Opsional)',
+                    logoController,
+                    hintText: 'https://domain.com/logo.png',
+                  ),
+
+                  const SizedBox(height: 8),
+                  SwitchListTile(
+                    title: const Text(
+                      'Status Toko (Buka/Tutup)',
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textDark,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Close the outlet for a specified duration. The shop will automatically reopen after the time expires.',
+                    subtitle: Text(
+                      isShopOpen
+                          ? (isTempClosedNow
+                                ? 'Tutup Sementara s/d ${closedUntil!.hour.toString().padLeft(2, '0')}:${closedUntil?.minute.toString().padLeft(2, '0')}'
+                                : 'Toko Buka untuk pesanan')
+                          : 'Toko Tutup',
                       style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.textSecondary,
+                        color: isTempClosedNow
+                            ? AppColors.error
+                            : AppColors.textSecondary,
+                        fontWeight: isTempClosedNow
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    if (isTempClosedNow) ...[
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    value: isShopOpen,
+                    onChanged: (val) {
+                      setState(() {
+                        isShopOpen = val;
+                        if (!val) {
+                          isClosedTemporarily = false;
+                          closedUntil = null;
+                          selectedMinutes = null;
+                        }
+                      });
+                    },
+                    activeThumbColor: isTempClosedNow
+                        ? AppColors.error
+                        : AppColors.success,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+
+                  if (isShopOpen) ...[
+                    const SizedBox(height: 6),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[50],
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey[200]!),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          const Text(
+                            'Tutup Sementara',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textDark,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            'Tutup outlet untuk durasi tertentu. Toko otomatis buka kembali setelah waktu habis.',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          if (isTempClosedNow) ...[
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
-                                  'Status: Temporarily Closed',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.error,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Status: Tutup Sementara',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.error,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Hingga ${closedUntil!.hour.toString().padLeft(2, '0')}:${closedUntil!.minute.toString().padLeft(2, '0')} (${closedUntil!.difference(DateTime.now()).inMinutes} menit lagi)',
+                                        style: const TextStyle(
+                                          fontSize: 10,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                Text(
-                                  'Until ${closedUntil!.hour.toString().padLeft(2, '0')}:${closedUntil!.minute.toString().padLeft(2, '0')} (${closedUntil!.difference(DateTime.now()).inMinutes} minutes remaining)',
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: AppColors.textSecondary,
-                                  ),
+                                TextButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      isClosedTemporarily = false;
+                                      closedUntil = null;
+                                      selectedMinutes = null;
+                                    });
+                                  },
+                                  child: const Text('Buka Sekarang'),
                                 ),
                               ],
                             ),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              setState(() {
-                                isClosedTemporarily = false;
-                                closedUntil = null;
-                                selectedMinutes = null;
-                              });
-                            },
-                            child: const Text('Open Now'),
-                          ),
+                          ] else ...[
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                _buildDurationChip(
+                                  context,
+                                  '15 Menit',
+                                  15,
+                                  selectedMinutes == 15,
+                                  (dt) {
+                                    setState(() {
+                                      isClosedTemporarily = true;
+                                      closedUntil = dt;
+                                      selectedMinutes = 15;
+                                    });
+                                  },
+                                ),
+                                _buildDurationChip(
+                                  context,
+                                  '30 Menit',
+                                  30,
+                                  selectedMinutes == 30,
+                                  (dt) {
+                                    setState(() {
+                                      isClosedTemporarily = true;
+                                      closedUntil = dt;
+                                      selectedMinutes = 30;
+                                    });
+                                  },
+                                ),
+                                _buildDurationChip(
+                                  context,
+                                  '1 Jam',
+                                  60,
+                                  selectedMinutes == 60,
+                                  (dt) {
+                                    setState(() {
+                                      isClosedTemporarily = true;
+                                      closedUntil = dt;
+                                      selectedMinutes = 60;
+                                    });
+                                  },
+                                ),
+                                _buildDurationChip(
+                                  context,
+                                  '2 Jam',
+                                  120,
+                                  selectedMinutes == 120,
+                                  (dt) {
+                                    setState(() {
+                                      isClosedTemporarily = true;
+                                      closedUntil = dt;
+                                      selectedMinutes = 120;
+                                    });
+                                  },
+                                ),
+                                ChoiceChip(
+                                  label: Text(
+                                    'Custom',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: selectedMinutes == -1
+                                          ? Colors.white
+                                          : AppColors.textDark,
+                                      fontWeight: selectedMinutes == -1
+                                          ? FontWeight.bold
+                                          : FontWeight.normal,
+                                    ),
+                                  ),
+                                  selected: selectedMinutes == -1,
+                                  selectedColor: AppColors.primary,
+                                  backgroundColor: Colors.white,
+                                  checkmarkColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                    side: BorderSide(
+                                      color: selectedMinutes == -1
+                                          ? AppColors.primary
+                                          : Colors.grey[300]!,
+                                      width: 1,
+                                    ),
+                                  ),
+                                  onSelected: (val) async {
+                                    if (val) {
+                                      final TimeOfDay? pickedTime =
+                                          await showTimePicker(
+                                            context: context,
+                                            initialTime: TimeOfDay.now(),
+                                            initialEntryMode:
+                                                TimePickerEntryMode.inputOnly,
+                                          );
+                                      if (pickedTime != null) {
+                                        final now = DateTime.now();
+                                        var targetDateTime = DateTime(
+                                          now.year,
+                                          now.month,
+                                          now.day,
+                                          pickedTime.hour,
+                                          pickedTime.minute,
+                                        );
+                                        if (targetDateTime.isBefore(now)) {
+                                          targetDateTime = targetDateTime.add(
+                                            const Duration(days: 1),
+                                          );
+                                        }
+                                        setState(() {
+                                          isClosedTemporarily = true;
+                                          closedUntil = targetDateTime;
+                                          selectedMinutes = -1;
+                                        });
+                                      }
+                                    }
+                                  },
+                                ),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
-                    ] else ...[
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          _buildDurationChip(
-                            context,
-                            '15 Menit',
-                            15,
-                            selectedMinutes == 15,
-                            (dt) {
-                              setState(() {
-                                isClosedTemporarily = true;
-                                closedUntil = dt;
-                                selectedMinutes = 15;
-                              });
-                            },
-                          ),
-                          _buildDurationChip(
-                            context,
-                            '30 Menit',
-                            30,
-                            selectedMinutes == 30,
-                            (dt) {
-                              setState(() {
-                                isClosedTemporarily = true;
-                                closedUntil = dt;
-                                selectedMinutes = 30;
-                              });
-                            },
-                          ),
-                          _buildDurationChip(
-                            context,
-                            '1 Jam',
-                            60,
-                            selectedMinutes == 60,
-                            (dt) {
-                              setState(() {
-                                isClosedTemporarily = true;
-                                closedUntil = dt;
-                                selectedMinutes = 60;
-                              });
-                            },
-                          ),
-                          _buildDurationChip(
-                            context,
-                            '2 Jam',
-                            120,
-                            selectedMinutes == 120,
-                            (dt) {
-                              setState(() {
-                                isClosedTemporarily = true;
-                                closedUntil = dt;
-                                selectedMinutes = 120;
-                              });
-                            },
-                          ),
-                          ChoiceChip(
-                            label: Text(
-                              'Custom',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: selectedMinutes == -1
-                                    ? Colors.white
-                                    : AppColors.textDark,
-                                fontWeight: selectedMinutes == -1
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                              ),
-                            ),
-                            selected: selectedMinutes == -1,
-                            selectedColor: AppColors.primary,
-                            backgroundColor: Colors.white,
-                            checkmarkColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              side: BorderSide(
-                                color: selectedMinutes == -1
-                                    ? AppColors.primary
-                                    : Colors.grey[300]!,
-                                width: 1,
-                              ),
-                            ),
-                            onSelected: (val) async {
-                              if (val) {
-                                final TimeOfDay? pickedTime =
-                                    await showTimePicker(
-                                      context: context,
-                                      initialTime: TimeOfDay.now(),
-                                      initialEntryMode:
-                                          TimePickerEntryMode.inputOnly,
-                                    );
-                                if (pickedTime != null) {
-                                  final now = DateTime.now();
-                                  var targetDateTime = DateTime(
-                                    now.year,
-                                    now.month,
-                                    now.day,
-                                    pickedTime.hour,
-                                    pickedTime.minute,
-                                  );
-                                  if (targetDateTime.isBefore(now)) {
-                                    targetDateTime = targetDateTime.add(
-                                      const Duration(days: 1),
-                                    );
-                                  }
-                                  setState(() {
-                                    isClosedTemporarily = true;
-                                    closedUntil = targetDateTime;
-                                    selectedMinutes = -1;
-                                  });
-                                }
-                              }
-                            },
-                          ),
-                        ],
+                    ),
+                  ],
+
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildSettingField(
+                          'Jam Buka',
+                          openingTimeController,
+                          onTap: () async {
+                            final time = await _selectTime(
+                              context,
+                              openingTimeController.text,
+                            );
+                            if (time != null) {
+                              openingTimeController.text = time;
+                            }
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildSettingField(
+                          'Jam Tutup',
+                          closingTimeController,
+                          onTap: () async {
+                            final time = await _selectTime(
+                              context,
+                              closingTimeController.text,
+                            );
+                            if (time != null) {
+                              closingTimeController.text = time;
+                            }
+                          },
+                        ),
                       ),
                     ],
-                  ],
+                  ),
+
+                  const Divider(height: 28),
+
+                  // SECTION 2: KONTAK & MEDIA SOSIAL
+                  _buildSectionHeader(
+                    'Kontak & Media Sosial (Landing Page)',
+                    Icons.contact_phone_outlined,
+                  ),
+                  _buildSettingField(
+                    'Format Tampilan Nomor HP (Display)',
+                    displayPhoneController,
+                    hintText: '0838-1930-9651',
+                  ),
+                  _buildSettingField(
+                    'Nomor WhatsApp (Format 62xxx)',
+                    waNumberController,
+                    hintText: '6283819309651',
+                  ),
+                  _buildSettingField(
+                    'Template Pesan WhatsApp',
+                    waMessageController,
+                    hintText:
+                        'Halo Admin Lemakin, saya ingin bertanya tentang menu dan pemesanan',
+                    maxLines: 2,
+                  ),
+                  _buildSettingField(
+                    'Tautan Instagram URL',
+                    instagramUrlController,
+                    hintText: 'https://instagram.com/lemakin_',
+                  ),
+                  _buildSettingField(
+                    'Tautan Google Maps URL',
+                    mapsUrlController,
+                    hintText: 'https://maps.google.com/?q=Lemakin',
+                  ),
+
+                  const Divider(height: 28),
+
+                  // SECTION 3: DELIVERY PLATFORM
+                  _buildSectionHeader(
+                    'Platform Delivery Online (Landing Page)',
+                    Icons.delivery_dining_outlined,
+                  ),
+                  _buildSettingField(
+                    'Tautan ShopeeFood URL',
+                    shopeeFoodUrlController,
+                    hintText:
+                        'https://shopee.co.id/universal-link/now-food/shop/...',
+                  ),
+                  _buildSettingField(
+                    'Tautan GrabFood URL',
+                    grabFoodUrlController,
+                    hintText: 'https://r.grab.com/g/...',
+                  ),
+                  _buildSettingField(
+                    'Tautan GoFood URL',
+                    goFoodUrlController,
+                    hintText: 'https://gofood.link/...',
+                  ),
+
+                  const Divider(height: 28),
+
+                  // SECTION 4: CATERING BANNER
+                  _buildSectionHeader(
+                    'Banner Catering & Snack Box',
+                    Icons.celebration_outlined,
+                  ),
+                  _buildSettingField(
+                    'Judul Banner Catering',
+                    cateringTitleController,
+                    hintText: 'Catering & Snack Box',
+                  ),
+                  _buildSettingField(
+                    'Deskripsi Banner Catering',
+                    cateringSubtitleController,
+                    hintText:
+                        'Menerima pesanan porsi besar untuk acara keluarga & kantor.',
+                    maxLines: 2,
+                  ),
+                  _buildSettingField(
+                    'Pesan WhatsApp Khusus Catering',
+                    cateringWaMessageController,
+                    hintText:
+                        'Halo Admin Lemakin, saya ingin bertanya tentang pesanan Catering & Snack Box',
+                    maxLines: 2,
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+          // Actions
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 48,
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(widget.sheetCtx),
+                    style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
+                    child: const Text('Batal'),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: GradientButton(
+                  onPressed: () async {
+                    Navigator.pop(widget.sheetCtx);
+
+                    try {
+                      await FirebaseFirestore.instance
+                          .collection('settings')
+                          .doc('store')
+                          .set({
+                            'restaurantName': nameController.text.trim(),
+                            'logoUrl': logoController.text.trim(),
+                            'isShopOpen': isShopOpen,
+                            'isClosedTemporarily': isClosedTemporarily,
+                            'closedUntil': closedUntil?.toUtc().toIso8601String(),
+                            'openingTime': openingTimeController.text.trim(),
+                            'closingTime': closingTimeController.text.trim(),
+
+                            'displayPhone': displayPhoneController.text.trim(),
+                            'waNumber': waNumberController.text.trim(),
+                            'waMessage': waMessageController.text.trim(),
+                            'instagramUrl': instagramUrlController.text.trim(),
+                            'mapsUrl': mapsUrlController.text.trim(),
+
+                            'shopeeFoodUrl':
+                                shopeeFoodUrlController.text.trim(),
+                            'grabFoodUrl': grabFoodUrlController.text.trim(),
+                            'goFoodUrl': goFoodUrlController.text.trim(),
+
+                            'cateringTitle':
+                                cateringTitleController.text.trim(),
+                            'cateringSubtitle':
+                                cateringSubtitleController.text.trim(),
+                            'cateringWaMessage':
+                                cateringWaMessageController.text.trim(),
+                          }, SetOptions(merge: true));
+
+                      if (widget.parentCtx.mounted) {
+                        showAppToast(
+                          widget.parentCtx,
+                          'Pengaturan berhasil disimpan!',
+                          type: AppToastType.success,
+                        );
+                      }
+                    } catch (e) {
+                      if (widget.parentCtx.mounted) {
+                        showAppToast(
+                          widget.parentCtx,
+                          'Gagal menyimpan pengaturan: $e',
+                          type: AppToastType.error,
+                        );
+                      }
+                    }
+                  },
+                  borderRadius: 12,
+                  child: const Text(
+                    'Simpan Perubahan',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ),
             ],
-
-            const SizedBox(height: 12),
-            const Text(
-              'Operation Time',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildSettingField(
-                    'Opening Time',
-                    openingTimeController,
-                    onTap: () async {
-                      final time = await _selectTime(
-                        context,
-                        openingTimeController.text,
-                      );
-                      if (time != null) {
-                        openingTimeController.text = time;
-                      }
-                    },
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildSettingField(
-                    'Closing Time',
-                    closingTimeController,
-                    onTap: () async {
-                      final time = await _selectTime(
-                        context,
-                        closingTimeController.text,
-                      );
-                      if (time != null) {
-                        closingTimeController.text = time;
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 48,
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(widget.sheetCtx),
-                      style: OutlinedButton.styleFrom(padding: EdgeInsets.zero),
-                      child: const Text('Cancel'),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: GradientButton(
-                    onPressed: () async {
-                      // Pop the bottom sheet first to prevent unmounting race conditions
-                      Navigator.pop(widget.sheetCtx);
-
-                      try {
-                        await FirebaseFirestore.instance
-                            .collection('settings')
-                            .doc('store')
-                            .set({
-                              'restaurantName': nameController.text.trim(),
-                              'logoUrl': logoController.text.trim(),
-                              'isShopOpen': isShopOpen,
-                              'isClosedTemporarily': isClosedTemporarily,
-                              'closedUntil': closedUntil?.toUtc().toIso8601String(),
-                              'openingTime': openingTimeController.text.trim(),
-                              'closingTime': closingTimeController.text.trim(),
-                            }, SetOptions(merge: true));
-
-                        if (widget.parentCtx.mounted) {
-                          showAppToast(
-                            widget.parentCtx,
-                            'Settings saved successfully!',
-                            type: AppToastType.success,
-                          );
-                        }
-                      } catch (e) {
-                        if (widget.parentCtx.mounted) {
-                          showAppToast(
-                            widget.parentCtx,
-                            'Failed to save settings: $e',
-                            type: AppToastType.error,
-                          );
-                        }
-                      }
-                    },
-                    borderRadius: 12,
-                    child: const Text(
-                      'Save Changes',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -1404,16 +1752,21 @@ Widget _buildSettingField(
   String label,
   TextEditingController controller, {
   VoidCallback? onTap,
+  String? hintText,
+  int maxLines = 1,
 }) {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 6.0),
     child: TextFormField(
       controller: controller,
+      maxLines: maxLines,
       decoration: InputDecoration(
         labelText: label,
         labelStyle: const TextStyle(fontSize: 12),
+        hintText: hintText,
+        hintStyle: TextStyle(fontSize: 11, color: Colors.grey[400]),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         suffixIcon: onTap != null
             ? IconButton(
                 icon: const Icon(Icons.access_time, size: 18),
@@ -1500,7 +1853,7 @@ class _AdminBottomNavBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),
@@ -1577,121 +1930,196 @@ class _AdminBottomNavBar extends StatelessWidget {
   void _showMoreSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       backgroundColor: Colors.white,
-      builder: (context) {
+      builder: (sheetContext) {
         return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Drag handle
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.grey300,
-                      borderRadius: BorderRadius.circular(2),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Drag handle
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.grey300,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 20),
-                // Header/Profile
-                Row(
-                  children: [
-                    const CircleAvatar(
-                      radius: 24,
-                      backgroundColor: AppColors.primarySoft,
-                      child: Icon(
-                        Icons.person,
+                  const SizedBox(height: 20),
+                  // Header/Profile
+                  Row(
+                    children: [
+                      const CircleAvatar(
+                        radius: 24,
+                        backgroundColor: AppColors.primarySoft,
+                        child: Icon(
+                          Icons.person,
+                          color: AppColors.primary,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              adminName,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textDark,
+                              ),
+                            ),
+                            const Text(
+                              'Administrator',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  const Divider(height: 1, color: AppColors.border),
+                  const SizedBox(height: 8),
+                  // Actions
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.dashboard_customize_outlined,
                         color: AppColors.primary,
-                        size: 24,
+                        size: 20,
                       ),
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            adminName,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textDark,
-                            ),
-                          ),
-                          const Text(
-                            'Administrator',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
+                    title: const Text(
+                      'Landing Page Config',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textDark,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const Divider(height: 1, color: AppColors.border),
-                const SizedBox(height: 8),
-                // Actions
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
-                    Icons.settings_outlined,
-                    color: AppColors.textDark,
+                    subtitle: const Text(
+                      'Atur brand, sosmed, jam buka & link pemesanan',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    trailing: const Icon(Icons.chevron_right, size: 20),
+                    onTap: () {
+                      Navigator.pop(sheetContext); // Close bottom sheet
+                      context.push(AppRoutes.adminLandingConfig);
+                    },
                   ),
-                  title: const Text(
-                    'System Settings',
-                    style: TextStyle(fontSize: 14),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.grey100,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.settings_outlined,
+                        color: AppColors.textDark,
+                        size: 20,
+                      ),
+                    ),
+                    title: const Text(
+                      'System Settings',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: const Icon(Icons.chevron_right, size: 20),
+                    onTap: () {
+                      Navigator.pop(sheetContext); // Close bottom sheet
+                      _showSettingsDialog(context);
+                    },
                   ),
-                  trailing: const Icon(Icons.chevron_right, size: 20),
-                  onTap: () {
-                    Navigator.pop(context); // Close bottom sheet
-                    _showSettingsDialog(context);
-                  },
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
-                    Icons.person_outline,
-                    color: AppColors.textDark,
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.grey100,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.person_outline,
+                        color: AppColors.textDark,
+                        size: 20,
+                      ),
+                    ),
+                    title: const Text(
+                      'My Profile',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: const Icon(Icons.chevron_right, size: 20),
+                    onTap: () {
+                      Navigator.pop(sheetContext); // Close bottom sheet
+                      _showProfileDialog(context, adminName);
+                    },
                   ),
-                  title: const Text(
-                    'My Profile',
-                    style: TextStyle(fontSize: 14),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.error.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.logout,
+                        color: AppColors.error,
+                        size: 20,
+                      ),
+                    ),
+                    title: const Text(
+                      'Logout',
+                      style: TextStyle(
+                        color: AppColors.error,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: const Icon(
+                      Icons.chevron_right,
+                      size: 20,
+                      color: AppColors.error,
+                    ),
+                    onTap: () {
+                      Navigator.pop(sheetContext); // Close bottom sheet
+                      _showLogoutConfirmDialog(context);
+                    },
                   ),
-                  trailing: const Icon(Icons.chevron_right, size: 20),
-                  onTap: () {
-                    Navigator.pop(context); // Close bottom sheet
-                    _showProfileDialog(context, adminName);
-                  },
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.logout, color: AppColors.error),
-                  title: const Text(
-                    'Logout',
-                    style: TextStyle(color: AppColors.error, fontSize: 14),
-                  ),
-                  trailing: const Icon(
-                    Icons.chevron_right,
-                    size: 20,
-                    color: AppColors.error,
-                  ),
-                  onTap: () {
-                    Navigator.pop(context); // Close bottom sheet
-                    _showLogoutConfirmDialog(context);
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

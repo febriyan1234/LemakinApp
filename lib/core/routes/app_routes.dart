@@ -5,6 +5,7 @@ import '../../domain/entities/order.dart';
 import '../../domain/entities/menu_item.dart';
 
 // Customer pages
+import '../../presentation/customer/landing/ui/landing_page.dart';
 import '../../presentation/customer/menu/ui/menu_page.dart';
 import '../../presentation/customer/menu_detail/ui/menu_detail_page.dart';
 import '../../presentation/customer/checkout/ui/checkout_page.dart';
@@ -24,9 +25,11 @@ import '../../presentation/admin/reports/ui/expense_reports_page.dart';
 import '../../presentation/admin/reports/ui/admin_add_edit_expense_page.dart';
 import '../../presentation/admin/reports/ui/admin_edit_order_page.dart';
 import '../../presentation/admin/reports/cubit/admin_reports_cubit.dart';
+import '../../presentation/admin/landing_config/ui/admin_landing_config_page.dart';
 import '../../domain/entities/expense.dart';
 
 class AppRoutes {
+  static const String landing = '/landing';
   static const String menu = '/menu';
   static const String menuDetail = '/menu/:id';
   static const String checkout = '/checkout';
@@ -36,6 +39,7 @@ class AppRoutes {
   // Admin routes
   static const String adminLogin = '/admin/login';
   static const String adminDashboard = '/admin/dashboard';
+  static const String adminLandingConfig = '/admin/landing-config';
   static const String adminMenu = '/admin/menu';
   static const String adminMenuAdd = '/admin/menu/add';
   static const String adminMenuEdit = '/admin/menu/edit/:id';
@@ -49,6 +53,10 @@ class AppRoutes {
     initialLocation: menu,
     routes: [
       // ----------------- Customer Routes -----------------
+      GoRoute(
+        path: landing,
+        builder: (context, state) => const LandingPage(),
+      ),
       GoRoute(
         path: menu,
         builder: (context, state) {
@@ -89,6 +97,10 @@ class AppRoutes {
       GoRoute(
         path: adminLogin,
         builder: (context, state) => const AdminLoginPage(),
+      ),
+      GoRoute(
+        path: adminLandingConfig,
+        builder: (context, state) => const AdminLandingConfigPage(),
       ),
 
       StatefulShellRoute.indexedStack(
