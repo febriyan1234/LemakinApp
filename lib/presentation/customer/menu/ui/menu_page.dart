@@ -32,6 +32,8 @@ class _MenuPageState extends State<MenuPage> {
   final TextEditingController _searchController = TextEditingController();
   bool _isGridView = false;
 
+  bool get isNear => widget.location?.trim().toLowerCase() == 'near';
+
   String _detailRoute(String itemId, {String? editCartItemId}) {
     final queryParams = <String, String>{};
     if (widget.location != null && widget.location!.trim().isNotEmpty) {
@@ -214,7 +216,9 @@ class _MenuPageState extends State<MenuPage> {
                                 final closeMin = int.parse(closeParts[1]);
 
                                 // Force calculation using Jakarta Timezone (UTC+7)
-                                final now = DateTime.now().toUtc().add(const Duration(hours: 7));
+                                final now = DateTime.now().toUtc().add(
+                                  const Duration(hours: 7),
+                                );
                                 final currentMinutes =
                                     now.hour * 60 + now.minute;
                                 final openMinutes = openHour * 60 + openMin;
@@ -262,6 +266,7 @@ class _MenuPageState extends State<MenuPage> {
                                           children: [
                                             BannerCarousel(
                                               isClosed: isCurrentlyClosed,
+                                              location: widget.location,
                                               items: (() {
                                                 final transformedAll = menuState
                                                     .allMenuItems
@@ -272,29 +277,27 @@ class _MenuPageState extends State<MenuPage> {
                                                           ),
                                                     )
                                                     .toList();
-                                                final promoItems =
-                                                    transformedAll
-                                                        .where(
-                                                          (item) =>
-                                                              item.isActive &&
-                                                              item.stock != 0 &&
-                                                              item.originalPrice !=
-                                                                  null &&
-                                                              item.originalPrice! >
-                                                                  item.price,
-                                                        )
-                                                        .toList();
+                                                final promoItems = transformedAll
+                                                    .where(
+                                                      (item) =>
+                                                          item.isActive &&
+                                                          item.stock != 0 &&
+                                                          item.originalPrice !=
+                                                              null &&
+                                                          item.originalPrice! >
+                                                              item.price,
+                                                    )
+                                                    .toList();
 
                                                 if (promoItems.length <= 1) {
-                                                  final activeRecs =
-                                                      transformedAll
-                                                          .where(
-                                                            (item) =>
-                                                                item.isRecommended &&
-                                                                item.isActive &&
-                                                                item.stock != 0,
-                                                          )
-                                                          .toList();
+                                                  final activeRecs = transformedAll
+                                                      .where(
+                                                        (item) =>
+                                                            item.isRecommended &&
+                                                            item.isActive &&
+                                                            item.stock != 0,
+                                                      )
+                                                      .toList();
                                                   for (final item
                                                       in activeRecs) {
                                                     if (!promoItems.any(
@@ -585,14 +588,21 @@ class _MenuPageState extends State<MenuPage> {
                                     ),
                                   ),
 
-                                  // 3. Recommended Section (only when All category selected)
+                                  // 3. Pre-Order / Recommended Section based on location (only when All category selected)
                                   if (menuState.selectedCategoryId == 'All' &&
                                       menuState.searchQuery.isEmpty) ...[
-                                    _buildHorizontalRecommendedSection(
-                                      context,
-                                      menuState,
-                                      isCurrentlyClosed,
-                                    ),
+                                    if (widget.location?.trim().toLowerCase() == 'near')
+                                      _buildHorizontalRecommendedSection(
+                                        context,
+                                        menuState,
+                                        isCurrentlyClosed,
+                                      )
+                                    else
+                                      _buildHorizontalPreOrderSection(
+                                        context,
+                                        menuState,
+                                        isCurrentlyClosed,
+                                      ),
                                   ],
                                   // 4. Menu Items Section (shows shimmers only here if loading)
                                   SliverToBoxAdapter(
@@ -616,8 +626,8 @@ class _MenuPageState extends State<MenuPage> {
                                                       item.isActive,
                                                 )
                                                 .map(
-                                                  (item) => item
-                                                      .withEffectivePrice(
+                                                  (item) =>
+                                                      item.withEffectivePrice(
                                                         widget.location,
                                                       ),
                                                 )
@@ -630,10 +640,12 @@ class _MenuPageState extends State<MenuPage> {
                                               category.name,
                                               categoryItems,
                                               menuState.bestSellers
-                                                  .where((item) => item.isActive)
+                                                  .where(
+                                                    (item) => item.isActive,
+                                                  )
                                                   .map(
-                                                    (item) => item
-                                                        .withEffectivePrice(
+                                                    (item) =>
+                                                        item.withEffectivePrice(
                                                           widget.location,
                                                         ),
                                                   )
@@ -661,16 +673,16 @@ class _MenuPageState extends State<MenuPage> {
                                                   .name,
                                               menuState.menuItems
                                                   .map(
-                                                    (item) => item
-                                                        .withEffectivePrice(
+                                                    (item) =>
+                                                        item.withEffectivePrice(
                                                           widget.location,
                                                         ),
                                                   )
                                                   .toList(),
                                               menuState.bestSellers
                                                   .map(
-                                                    (item) => item
-                                                        .withEffectivePrice(
+                                                    (item) =>
+                                                        item.withEffectivePrice(
                                                           widget.location,
                                                         ),
                                                   )
@@ -780,6 +792,7 @@ class _MenuPageState extends State<MenuPage> {
                             quantity: qty,
                             isBestSeller: isBestSeller,
                             isClosed: isClosed,
+                            location: widget.location,
                             onIncrement: () {
                               final qty = context
                                   .read<CartCubit>()
@@ -879,6 +892,29 @@ class _MenuPageState extends State<MenuPage> {
                     ),
                   ),
                 ),
+                if (!isNear && item.isOpenPo && item.isActive && item.stock != 0)
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 2.5),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Text(
+                        'Pre-Order',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 7.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
                 if (!item.isActive)
                   Positioned.fill(
                     child: Container(
@@ -928,7 +964,32 @@ class _MenuPageState extends State<MenuPage> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (item.isRecommended)
+                    if (!isNear && item.isOpenPo)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF8B5CF6).withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: const Color(0xFF8B5CF6).withOpacity(0.3),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Text(
+                          item.poNotes != null && item.poNotes!.isNotEmpty
+                              ? 'Pre-Order • ${item.poNotes}'
+                              : 'Pre-Order',
+                          style: const TextStyle(
+                            color: Color(0xFF8B5CF6),
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      )
+                    else if (isNear && item.isRecommended)
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 6,
@@ -1478,6 +1539,117 @@ class _MenuPageState extends State<MenuPage> {
     );
   }
 
+  Widget _buildHorizontalPreOrderSection(
+    BuildContext context,
+    MenuState state,
+    bool isClosed,
+  ) {
+    if (state is! MenuLoaded) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
+    final activePoItems = state.allMenuItems
+        .map((item) => item.withEffectivePrice(widget.location))
+        .where((item) => item.isOpenPo && item.isActive && item.stock != 0)
+        .toList();
+
+    if (activePoItems.isEmpty) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
+
+    return SliverToBoxAdapter(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Pre-Order Menu',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  width: 40,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    gradient: AppColors.primaryGradient,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 255,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: activePoItems.length,
+              itemBuilder: (context, index) {
+                final item = activePoItems[index];
+                return SizedBox(
+                  width: 175,
+                  child: BlocBuilder<CartCubit, CartState>(
+                    builder: (context, cartState) {
+                      final qty = context
+                          .read<CartCubit>()
+                          .getItemQuantityInCart(item.id);
+                      return GestureDetector(
+                        onTap: () => _handleItemTap(context, item),
+                        child: MenuCard(
+                          item: item,
+                          quantity: qty,
+                          isClosed: isClosed,
+                          location: widget.location,
+                          onIncrement: () {
+                            final qty = context
+                                .read<CartCubit>()
+                                .getItemQuantityInCart(item.id);
+                            if (qty == 0) {
+                              if (item.variants.isNotEmpty) {
+                                context.push(_detailRoute(item.id));
+                              } else {
+                                context.read<CartCubit>().addToCart(
+                                  CartItem(
+                                    id: item.id,
+                                    menuItem: item,
+                                    quantity: 1,
+                                    selectedVariants: const {},
+                                  ),
+                                );
+                              }
+                            } else {
+                              context
+                                  .read<CartCubit>()
+                                  .incrementCartItemQuantity(item.id);
+                            }
+                          },
+                          onDecrement: () {
+                            context.read<CartCubit>().decrementCartItemQuantity(
+                              item.id,
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildHorizontalRecommendedSection(
     BuildContext context,
     MenuState state,
@@ -1547,6 +1719,7 @@ class _MenuPageState extends State<MenuPage> {
                           item: item,
                           quantity: qty,
                           isClosed: isClosed,
+                          location: widget.location,
                           onIncrement: () {
                             final qty = context
                                 .read<CartCubit>()

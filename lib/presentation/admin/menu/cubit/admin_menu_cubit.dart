@@ -96,6 +96,8 @@ class AdminMenuCubit extends Cubit<AdminMenuState> {
       items = items.where((item) => item.isActive);
     } else if (loadedState.selectedStatus == 'Inactive') {
       items = items.where((item) => !item.isActive);
+    } else if (loadedState.selectedStatus == 'PO') {
+      items = items.where((item) => item.isOpenPo);
     }
 
     // Search query

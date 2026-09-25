@@ -53,6 +53,8 @@ class OrderFirestoreDataSourceImpl implements OrderLocalDataSource {
       'menuItemImageUrl': item.menuItem.imageUrl,
       'menuItemDescription': item.menuItem.description,
       'menuItemCategoryId': item.menuItem.categoryId,
+      'menuItemIsOpenPo': item.menuItem.isOpenPo,
+      'menuItemPoNotes': item.menuItem.poNotes,
       'quantity': item.quantity,
       'notes': item.notes,
       'selectedVariants': item.selectedVariants
@@ -87,6 +89,8 @@ class OrderFirestoreDataSourceImpl implements OrderLocalDataSource {
         imageUrl: map['menuItemImageUrl'] as String? ?? '',
         description: map['menuItemDescription'] as String? ?? '',
         categoryId: map['menuItemCategoryId'] as String? ?? '',
+        isOpenPo: map['menuItemIsOpenPo'] as bool? ?? false,
+        poNotes: map['menuItemPoNotes'] as String?,
       ),
       quantity: map['quantity'] as int? ?? 1,
       selectedVariants: selectedVariants,

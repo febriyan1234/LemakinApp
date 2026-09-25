@@ -8,12 +8,14 @@ class BannerCarousel extends StatefulWidget {
   final List<MenuItem> items;
   final void Function(MenuItem) onTap;
   final bool isClosed;
+  final String? location;
 
   const BannerCarousel({
     super.key,
     required this.items,
     required this.onTap,
     this.isClosed = false,
+    this.location,
   });
 
   @override
@@ -100,17 +102,18 @@ class _BannerCarouselState extends State<BannerCarousel> {
                         return Container(
                           color: Colors.grey[200],
                           child: const Center(
-                            child: AppLoadingIndicator(
-                              width: 40,
-                              height: 40,
-                            ),
+                            child: AppLoadingIndicator(width: 40, height: 40),
                           ),
                         );
                       },
                       errorBuilder: (context, error, stackTrace) {
                         return Container(
                           color: Colors.grey[300],
-                          child: const Icon(Icons.broken_image, size: 50, color: Colors.grey),
+                          child: const Icon(
+                            Icons.broken_image,
+                            size: 50,
+                            color: Colors.grey,
+                          ),
                         );
                       },
                     ),
@@ -137,6 +140,30 @@ class _BannerCarouselState extends State<BannerCarousel> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if ((widget.location?.trim().toLowerCase() != 'near') && item.isOpenPo) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
+                              ),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              'OPEN PRE-ORDER',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                        ],
                         Text(
                           item.name,
                           style: const TextStyle(

@@ -75,6 +75,8 @@ class MenuItem extends Equatable {
   final int stock;
   final bool isActive;
   final int orderIndex;
+  final bool isOpenPo;
+  final String? poNotes;
 
   const MenuItem({
     required this.id,
@@ -90,6 +92,8 @@ class MenuItem extends Equatable {
     this.stock = 50,
     this.isActive = true,
     this.orderIndex = 0,
+    this.isOpenPo = false,
+    this.poNotes,
   });
 
   /// Returns the effective price depending on the location query parameter.
@@ -121,6 +125,8 @@ class MenuItem extends Equatable {
     int? stock,
     bool? isActive,
     int? orderIndex,
+    bool? isOpenPo,
+    String? poNotes,
   }) {
     return MenuItem(
       id: id ?? this.id,
@@ -136,6 +142,8 @@ class MenuItem extends Equatable {
       stock: stock ?? this.stock,
       isActive: isActive ?? this.isActive,
       orderIndex: orderIndex ?? this.orderIndex,
+      isOpenPo: isOpenPo ?? this.isOpenPo,
+      poNotes: poNotes ?? this.poNotes,
     );
   }
 
@@ -154,5 +162,7 @@ class MenuItem extends Equatable {
         stock,
         isActive,
         orderIndex,
+        isOpenPo,
+        poNotes,
       ];
 }

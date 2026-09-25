@@ -309,6 +309,8 @@ class MenuFirestoreDataSourceImpl implements MenuLocalDataSource {
       'stock': item.stock,
       'isActive': item.isActive,
       'orderIndex': item.orderIndex,
+      'isOpenPo': item.isOpenPo,
+      'poNotes': item.poNotes,
       'variants': item.variants
           .map(
             (v) => {
@@ -371,6 +373,8 @@ class MenuFirestoreDataSourceImpl implements MenuLocalDataSource {
       stock: (map['stock'] as num?)?.toInt() ?? 50,
       isActive: map['isActive'] as bool? ?? true,
       orderIndex: (map['orderIndex'] as num?)?.toInt() ?? 0,
+      isOpenPo: map['isOpenPo'] as bool? ?? false,
+      poNotes: map['poNotes'] as String?,
       variants: variants,
     );
   }

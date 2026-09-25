@@ -766,22 +766,49 @@ class _CheckoutPageState extends State<CheckoutPage> {
                                                                     .spaceBetween,
                                                             children: [
                                                               Expanded(
-                                                                child: Text(
-                                                                  item
-                                                                      .menuItem
-                                                                      .name,
-                                                                  style: const TextStyle(
-                                                                    fontSize:
-                                                                        13,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .bold,
-                                                                    color: AppColors
-                                                                        .textDark,
-                                                                  ),
-                                                                  overflow:
-                                                                      TextOverflow
-                                                                          .ellipsis,
+                                                                child: Row(
+                                                                  children: [
+                                                                    Flexible(
+                                                                      child: Text(
+                                                                        item
+                                                                            .menuItem
+                                                                            .name,
+                                                                        style: const TextStyle(
+                                                                          fontSize:
+                                                                              13,
+                                                                          fontWeight:
+                                                                              FontWeight
+                                                                                  .bold,
+                                                                          color: AppColors
+                                                                              .textDark,
+                                                                        ),
+                                                                        overflow:
+                                                                            TextOverflow
+                                                                                .ellipsis,
+                                                                      ),
+                                                                    ),
+                                                                    if (item.menuItem.isOpenPo) ...[
+                                                                      const SizedBox(width: 6),
+                                                                      Container(
+                                                                        padding: const EdgeInsets.symmetric(
+                                                                          horizontal: 5,
+                                                                          vertical: 1.5,
+                                                                        ),
+                                                                        decoration: BoxDecoration(
+                                                                          color: const Color(0xFF8B5CF6).withOpacity(0.12),
+                                                                          borderRadius: BorderRadius.circular(4),
+                                                                        ),
+                                                                        child: const Text(
+                                                                          'PO',
+                                                                          style: TextStyle(
+                                                                            color: Color(0xFF8B5CF6),
+                                                                            fontSize: 9,
+                                                                            fontWeight: FontWeight.bold,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                    ],
+                                                                  ],
                                                                 ),
                                                               ),
                                                               const SizedBox(

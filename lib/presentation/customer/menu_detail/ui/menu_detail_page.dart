@@ -367,6 +367,82 @@ class _MenuDetailPageState extends State<MenuDetailPage> {
                                                     ),
                                                   ),
                                                 ),
+                                                if ((widget.location?.trim().toLowerCase() != 'near') && item.isOpenPo) ...[
+                                                  const SizedBox(height: 14),
+                                                  Padding(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 16.0,
+                                                        ),
+                                                    child: Container(
+                                                      padding:
+                                                          const EdgeInsets.all(12),
+                                                      decoration: BoxDecoration(
+                                                        color: const Color(0xFF8B5CF6)
+                                                            .withOpacity(0.08),
+                                                        borderRadius:
+                                                            BorderRadius.circular(12),
+                                                        border: Border.all(
+                                                          color: const Color(0xFF8B5CF6)
+                                                              .withOpacity(0.3),
+                                                        ),
+                                                      ),
+                                                      child: Row(
+                                                        children: [
+                                                          Container(
+                                                            padding:
+                                                                const EdgeInsets.symmetric(
+                                                                  horizontal: 8,
+                                                                  vertical: 4,
+                                                                ),
+                                                            decoration:
+                                                                BoxDecoration(
+                                                              gradient:
+                                                                  const LinearGradient(
+                                                                colors: [
+                                                                  Color(0xFF8B5CF6),
+                                                                  Color(0xFF7C3AED),
+                                                                ],
+                                                              ),
+                                                              borderRadius:
+                                                                  BorderRadius.circular(
+                                                                    6,
+                                                                  ),
+                                                            ),
+                                                            child: const Text(
+                                                              'OPEN PO',
+                                                              style: TextStyle(
+                                                                color: Colors.white,
+                                                                fontSize: 10,
+                                                                fontWeight:
+                                                                    FontWeight.bold,
+                                                                letterSpacing: 0.5,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 10),
+                                                          Expanded(
+                                                            child: Text(
+                                                              item.poNotes != null &&
+                                                                      item.poNotes!
+                                                                          .isNotEmpty
+                                                                  ? item.poNotes!
+                                                                  : 'Menu ini adalah produk Pre-Order',
+                                                              style: const TextStyle(
+                                                                fontSize: 12,
+                                                                fontWeight:
+                                                                    FontWeight.w600,
+                                                                color: Color(
+                                                                  0xFF6D28D9,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
                                                 const SizedBox(height: 24),
 
                                                 const Divider(
@@ -672,7 +748,9 @@ class _MenuDetailPageState extends State<MenuDetailPage> {
                                                         : (state.editCartItemId !=
                                                                   null
                                                               ? 'Update Order - ${CurrencyFormatter.format(state.totalPrice)}'
-                                                              : 'Add to Cart - ${CurrencyFormatter.format(state.totalPrice)}'))),
+                                                              : ((widget.location?.trim().toLowerCase() != 'near') && item.isOpenPo
+                                                                  ? 'Pre-Order Now - ${CurrencyFormatter.format(state.totalPrice)}'
+                                                                  : 'Add to Cart - ${CurrencyFormatter.format(state.totalPrice)}')))),
                                         style: const TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.bold,

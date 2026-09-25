@@ -30,10 +30,12 @@ class _AdminAddEditMenuPageState extends State<AdminAddEditMenuPage> {
   late final TextEditingController _discountController;
   late final TextEditingController _stockController;
   late final TextEditingController _imageUrlController;
+  late final TextEditingController _poNotesController;
 
   String? _selectedCategoryId;
   bool _isActive = true;
   bool _isRecommended = false;
+  bool _isOpenPo = false;
   String _pickedImageUrl = '';
   final List<MenuVariant> _selectedVariants = [];
   bool _isUnlimitedStock = false;
@@ -82,10 +84,14 @@ class _AdminAddEditMenuPageState extends State<AdminAddEditMenuPage> {
           item?.imageUrl ??
           'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600',
     );
+    _poNotesController = TextEditingController(
+      text: item?.poNotes ?? '',
+    );
 
     _selectedCategoryId = item?.categoryId;
     _isActive = item?.isActive ?? true;
     _isRecommended = item?.isRecommended ?? false;
+    _isOpenPo = item?.isOpenPo ?? false;
     if (item?.variants != null) {
       _selectedVariants.addAll(item!.variants);
     }
@@ -100,6 +106,7 @@ class _AdminAddEditMenuPageState extends State<AdminAddEditMenuPage> {
     _discountController.dispose();
     _stockController.dispose();
     _imageUrlController.dispose();
+    _poNotesController.dispose();
     super.dispose();
   }
 
@@ -119,6 +126,7 @@ class _AdminAddEditMenuPageState extends State<AdminAddEditMenuPage> {
       final imageUrl = _pickedImageUrl.isNotEmpty
           ? _pickedImageUrl
           : _imageUrlController.text.trim();
+      final poNotes = _isOpenPo ? (_poNotesController.text.trim().isNotEmpty ? _poNotesController.text.trim() : null) : null;
 
       if (_isEditMode) {
         final updatedItem = widget.menuItem!.copyWith(
@@ -132,6 +140,8 @@ class _AdminAddEditMenuPageState extends State<AdminAddEditMenuPage> {
           categoryId: _selectedCategoryId!,
           isActive: _isActive,
           isRecommended: _isRecommended,
+          isOpenPo: _isOpenPo,
+          poNotes: poNotes,
           variants: _selectedVariants,
         );
         context.read<AdminMenuCubit>().updateMenu(updatedItem);
@@ -148,6 +158,8 @@ class _AdminAddEditMenuPageState extends State<AdminAddEditMenuPage> {
           categoryId: _selectedCategoryId!,
           isActive: _isActive,
           isRecommended: _isRecommended,
+          isOpenPo: _isOpenPo,
+          poNotes: poNotes,
           variants: _selectedVariants,
         );
         context.read<AdminMenuCubit>().addMenu(newItem);
@@ -1096,6 +1108,103 @@ class _AdminAddEditMenuPageState extends State<AdminAddEditMenuPage> {
                               ),
                             ],
                           ),
+                          const Divider(height: 32, color: AppColors.border),
+                          // Open PO (Pre-Order) Toggle
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF8B5CF6).withOpacity(0.12),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: const Icon(
+                                      Icons.schedule_send,
+                                      size: 16,
+                                      color: Color(0xFF8B5CF6),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  const Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Open PO (Pre-Order)',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.bold,
+                                          color: AppColors.textDark,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Tandai menu ini untuk sistem Pre-Order',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              _buildMinimalistSwitch(
+                                value: _isOpenPo,
+                                onChanged: (val) {
+                                  setState(() {
+                                    _isOpenPo = val;
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                          if (_isOpenPo) ...[
+                            const SizedBox(height: 14),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF8B5CF6).withOpacity(0.04),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: const Color(0xFF8B5CF6).withOpacity(0.2),
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Catatan / Jadwal Pengiriman PO (Opsional)',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF6D28D9),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  TextFormField(
+                                    controller: _poNotesController,
+                                    decoration: InputDecoration(
+                                      hintText: 'e.g. Ready Jumat, 28 Sep atau Kirim H+2',
+                                      hintStyle: const TextStyle(fontSize: 12, color: AppColors.textLight),
+                                      filled: true,
+                                      fillColor: Colors.white,
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                        borderSide: BorderSide(color: Colors.grey[300]!),
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                        borderSide: BorderSide(color: Colors.grey[300]!),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
