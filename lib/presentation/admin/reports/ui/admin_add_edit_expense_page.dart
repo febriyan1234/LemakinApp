@@ -235,6 +235,8 @@ class _AdminAddEditExpensePageState extends State<AdminAddEditExpensePage> {
                         onTap: () async {
                           final picked = await showModalBottomSheet<DateTime>(
                             context: context,
+                            isScrollControlled: true,
+                            useRootNavigator: true,
                             shape: const RoundedRectangleBorder(
                               borderRadius: BorderRadius.vertical(
                                 top: Radius.circular(24),
@@ -245,11 +247,13 @@ class _AdminAddEditExpensePageState extends State<AdminAddEditExpensePage> {
                               DateTime tempDate = _selectedDate;
                               return StatefulBuilder(
                                 builder: (context, setModalState) {
-                                  return Padding(
-                                    padding: const EdgeInsets.all(24.0),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
+                                  return SafeArea(
+                                    child: SingleChildScrollView(
+                                      child: Padding(
+                                        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
                                         Container(
                                           width: 40,
                                           height: 4,
@@ -339,7 +343,9 @@ class _AdminAddEditExpensePageState extends State<AdminAddEditExpensePage> {
                                         ),
                                       ],
                                     ),
-                                  );
+                                  ),
+                                ),
+                              );
                                 },
                               );
                             },

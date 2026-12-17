@@ -651,6 +651,7 @@ class _MenuPageState extends State<MenuPage> {
                                                   )
                                                   .toList(),
                                               isCurrentlyClosed,
+                                              soldCounts: menuState.soldCounts,
                                             );
                                           }),
                                         ] else ...[
@@ -688,6 +689,7 @@ class _MenuPageState extends State<MenuPage> {
                                                   )
                                                   .toList(),
                                               isCurrentlyClosed,
+                                              soldCounts: menuState.soldCounts,
                                             ),
                                         ],
                                         const SizedBox(height: 100),
@@ -734,8 +736,9 @@ class _MenuPageState extends State<MenuPage> {
     String title,
     List<MenuItem> items,
     List<MenuItem> bestSellers,
-    bool isClosed,
-  ) {
+    bool isClosed, {
+    Map<String, int> soldCounts = const {},
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
       child: Column(
@@ -785,6 +788,9 @@ class _MenuPageState extends State<MenuPage> {
                         final qty = context
                             .read<CartCubit>()
                             .getItemQuantityInCart(item.id);
+                        final soldCount = soldCounts[item.id] ??
+                            soldCounts[item.name] ??
+                            0;
                         return GestureDetector(
                           onTap: () => _handleItemTap(context, item),
                           child: MenuCard(
@@ -793,6 +799,7 @@ class _MenuPageState extends State<MenuPage> {
                             isBestSeller: isBestSeller,
                             isClosed: isClosed,
                             location: widget.location,
+                            soldCount: soldCount,
                             onIncrement: () {
                               final qty = context
                                   .read<CartCubit>()
@@ -841,6 +848,9 @@ class _MenuPageState extends State<MenuPage> {
                         final qty = context
                             .read<CartCubit>()
                             .getItemQuantityInCart(item.id);
+                        final soldCount = soldCounts[item.id] ??
+                            soldCounts[item.name] ??
+                            0;
                         return GestureDetector(
                           onTap: () => _handleItemTap(context, item),
                           child: _buildMenuListItem(
@@ -849,6 +859,7 @@ class _MenuPageState extends State<MenuPage> {
                             qty,
                             isBestSeller,
                             isClosed,
+                            soldCount: soldCount,
                           ),
                         );
                       },
@@ -860,13 +871,22 @@ class _MenuPageState extends State<MenuPage> {
     );
   }
 
+  String _formatSoldCount(int count) {
+    if (count >= 1000) {
+      final formatted = (count / 1000).toStringAsFixed(1).replaceAll('.0', '');
+      return '$formatted rb+ terjual';
+    }
+    return '$count terjual';
+  }
+
   Widget _buildMenuListItem(
     BuildContext context,
     MenuItem item,
     int quantity,
     bool isBestSeller,
-    bool isClosed,
-  ) {
+    bool isClosed, {
+    int? soldCount,
+  }) {
     final cardContent = Padding(
       padding: const EdgeInsets.all(10),
       child: Row(
@@ -898,16 +918,24 @@ class _MenuPageState extends State<MenuPage> {
                     left: 0,
                     right: 0,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 2.5),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 2.5,
+                        horizontal: 2,
+                      ),
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
                           colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
                         ),
                       ),
                       alignment: Alignment.center,
-                      child: const Text(
-                        'Pre-Order',
-                        style: TextStyle(
+                      child: Text(
+                        item.poNotes != null && item.poNotes!.isNotEmpty
+                            ? 'PO • ${item.poNotes}'
+                            : 'Pre-Order',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 7.5,
                           fontWeight: FontWeight.bold,
@@ -964,32 +992,7 @@ class _MenuPageState extends State<MenuPage> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (!isNear && item.isOpenPo)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF8B5CF6).withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: const Color(0xFF8B5CF6).withOpacity(0.3),
-                            width: 0.8,
-                          ),
-                        ),
-                        child: Text(
-                          item.poNotes != null && item.poNotes!.isNotEmpty
-                              ? 'Pre-Order • ${item.poNotes}'
-                              : 'Pre-Order',
-                          style: const TextStyle(
-                            color: Color(0xFF8B5CF6),
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      )
-                    else if (isNear && item.isRecommended)
+                    if (isNear && item.isRecommended)
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 6,
@@ -1065,6 +1068,23 @@ class _MenuPageState extends State<MenuPage> {
                               decoration: TextDecoration.lineThrough,
                             ),
                           ),
+                        if (soldCount != null && soldCount > 0) ...[
+                          Text(
+                            '•',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.grey[400],
+                            ),
+                          ),
+                          Text(
+                            _formatSoldCount(soldCount),
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: Colors.grey[500],
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                     if (!item.isActive || isClosed)
@@ -1602,6 +1622,9 @@ class _MenuPageState extends State<MenuPage> {
                       final qty = context
                           .read<CartCubit>()
                           .getItemQuantityInCart(item.id);
+                      final soldCount = state.soldCounts[item.id] ??
+                          state.soldCounts[item.name] ??
+                          0;
                       return GestureDetector(
                         onTap: () => _handleItemTap(context, item),
                         child: MenuCard(
@@ -1609,6 +1632,7 @@ class _MenuPageState extends State<MenuPage> {
                           quantity: qty,
                           isClosed: isClosed,
                           location: widget.location,
+                          soldCount: soldCount,
                           onIncrement: () {
                             final qty = context
                                 .read<CartCubit>()
@@ -1713,6 +1737,9 @@ class _MenuPageState extends State<MenuPage> {
                       final qty = context
                           .read<CartCubit>()
                           .getItemQuantityInCart(item.id);
+                      final soldCount = state.soldCounts[item.id] ??
+                          state.soldCounts[item.name] ??
+                          0;
                       return GestureDetector(
                         onTap: () => _handleItemTap(context, item),
                         child: MenuCard(
@@ -1720,6 +1747,7 @@ class _MenuPageState extends State<MenuPage> {
                           quantity: qty,
                           isClosed: isClosed,
                           location: widget.location,
+                          soldCount: soldCount,
                           onIncrement: () {
                             final qty = context
                                 .read<CartCubit>()

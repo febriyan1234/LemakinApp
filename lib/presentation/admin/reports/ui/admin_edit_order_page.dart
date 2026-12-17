@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:lemakin_app/core/utils/app_toast.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -13,12 +14,12 @@ import '../../../../core/widgets/app_loading_indicator.dart';
 import '../cubit/admin_reports_cubit.dart';
 
 class AdminEditOrderPage extends StatefulWidget {
-  final OrderEntity order;
+  final OrderEntity? order;
 
   const AdminEditOrderPage({
-    key,
-    required this.order,
-  }) : super(key: key);
+    super.key,
+    this.order,
+  });
 
   @override
   State<AdminEditOrderPage> createState() => _AdminEditOrderPageState();
@@ -34,6 +35,9 @@ class _AdminEditOrderPageState extends State<AdminEditOrderPage> {
   late String _status;
   late String _paymentMethod;
   late List<CartItem> _items;
+  late DateTime _selectedDate;
+
+  bool get _isEditMode => widget.order != null;
 
   List<MenuItem> _allAvailableMenuItems = [];
   bool _isLoadingMenu = true;
@@ -41,13 +45,14 @@ class _AdminEditOrderPageState extends State<AdminEditOrderPage> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.order.customer.name);
-    _phoneController = TextEditingController(text: widget.order.customer.phone);
-    _addressController = TextEditingController(text: widget.order.customer.address);
+    _nameController = TextEditingController(text: widget.order?.customer.name ?? '');
+    _phoneController = TextEditingController(text: widget.order?.customer.phone ?? '');
+    _addressController = TextEditingController(text: widget.order?.customer.address ?? '');
 
-    _status = widget.order.status;
-    _paymentMethod = widget.order.paymentMethod;
-    _items = List.from(widget.order.items);
+    _status = widget.order?.status ?? 'Success';
+    _paymentMethod = widget.order?.paymentMethod ?? 'QRIS';
+    _items = widget.order != null ? List.from(widget.order!.items) : [];
+    _selectedDate = widget.order?.createdAt ?? DateTime.now();
 
     _loadAvailableMenuItems();
   }
@@ -246,21 +251,35 @@ class _AdminEditOrderPageState extends State<AdminEditOrderPage> {
       return;
     }
 
-    final updatedCustomer = CustomerInfo(
+    final customer = CustomerInfo(
       name: _nameController.text.trim(),
       phone: _phoneController.text.trim(),
       address: _addressController.text.trim(),
     );
 
-    final updatedOrder = widget.order.copyWith(
-      customer: updatedCustomer,
-      items: _items,
-      total: _computedTotal,
-      status: _status,
-      paymentMethod: _paymentMethod,
-    );
+    if (_isEditMode) {
+      final updatedOrder = widget.order!.copyWith(
+        customer: customer,
+        items: _items,
+        total: _computedTotal,
+        createdAt: _selectedDate,
+        status: _status,
+        paymentMethod: _paymentMethod,
+      );
+      await context.read<AdminReportsCubit>().updateOrder(updatedOrder);
+    } else {
+      final newOrder = OrderEntity(
+        id: 'ORD_${DateTime.now().millisecondsSinceEpoch}',
+        customer: customer,
+        items: _items,
+        total: _computedTotal,
+        createdAt: _selectedDate,
+        status: _status,
+        paymentMethod: _paymentMethod,
+      );
+      await context.read<AdminReportsCubit>().addOrder(newOrder);
+    }
 
-    await context.read<AdminReportsCubit>().updateOrder(updatedOrder);
     if (mounted) {
       Navigator.pop(context);
     }
@@ -272,7 +291,9 @@ class _AdminEditOrderPageState extends State<AdminEditOrderPage> {
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
         title: Text(
-          'Edit Order (${widget.order.id})',
+          _isEditMode
+              ? 'Edit Order (${widget.order!.id})'
+              : 'Record New Income',
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.white,
@@ -302,6 +323,7 @@ class _AdminEditOrderPageState extends State<AdminEditOrderPage> {
                           TextFormField(
                             controller: _nameController,
                             decoration: InputDecoration(
+                              labelText: 'Customer Name *',
                               labelStyle: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                               prefixIcon: const Icon(Icons.person, color: AppColors.primary, size: 20),
                               filled: true,
@@ -332,6 +354,7 @@ class _AdminEditOrderPageState extends State<AdminEditOrderPage> {
                           TextFormField(
                             controller: _phoneController,
                             decoration: InputDecoration(
+                              labelText: 'Phone Number',
                               labelStyle: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                               prefixIcon: const Icon(Icons.phone, color: AppColors.primary, size: 20),
                               filled: true,
@@ -359,7 +382,7 @@ class _AdminEditOrderPageState extends State<AdminEditOrderPage> {
                           TextFormField(
                             controller: _addressController,
                             decoration: InputDecoration(
-                              labelText: 'Address / Table',
+                              labelText: 'Address / Table *',
                               labelStyle: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                               prefixIcon: const Icon(Icons.location_on, color: AppColors.primary, size: 20),
                               filled: true,
@@ -395,44 +418,258 @@ class _AdminEditOrderPageState extends State<AdminEditOrderPage> {
                     _buildSectionCard(
                       title: 'Transaction Details',
                       icon: Icons.info_outline,
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            child: DropdownButtonFormField<String>(
-                              value: _paymentMethod,
-                              decoration: const InputDecoration(
-                                labelText: 'Payment Method',
-                              ),
-                              items: const [
-                                DropdownMenuItem(value: 'QRIS', child: Text('QRIS')),
-                                DropdownMenuItem(value: 'Cash', child: Text('Cash')),
-                                DropdownMenuItem(value: 'Card', child: Text('Card')),
-                              ],
-                              onChanged: (val) {
-                                if (val != null) {
-                                  setState(() => _paymentMethod = val);
-                                }
-                              },
+                          // Date Selector
+                          const Text(
+                            'Date *',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textDark,
                             ),
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: DropdownButtonFormField<String>(
-                              value: _status,
-                              decoration: const InputDecoration(
-                                labelText: 'Status',
+                          const SizedBox(height: 8),
+                          InkWell(
+                            onTap: () async {
+                              final picked = await showModalBottomSheet<DateTime>(
+                                context: context,
+                                isScrollControlled: true,
+                                useRootNavigator: true,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.vertical(
+                                    top: Radius.circular(24),
+                                  ),
+                                ),
+                                backgroundColor: Colors.white,
+                                builder: (context) {
+                                  DateTime tempDate = _selectedDate;
+                                  return StatefulBuilder(
+                                    builder: (context, setModalState) {
+                                      return SafeArea(
+                                        child: SingleChildScrollView(
+                                          child: Padding(
+                                            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Container(
+                                                  width: 40,
+                                                  height: 4,
+                                                  margin: const EdgeInsets.only(
+                                                    bottom: 16,
+                                                  ),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.grey[300],
+                                                    borderRadius:
+                                                        BorderRadius.circular(2),
+                                                  ),
+                                                ),
+                                                const Text(
+                                                  'Select Date',
+                                                  style: TextStyle(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: AppColors.textDark,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 12),
+                                                SizedBox(
+                                                  height: 300,
+                                                  child: Theme(
+                                                    data: Theme.of(context).copyWith(
+                                                      colorScheme:
+                                                          const ColorScheme.light(
+                                                        primary: AppColors.primary,
+                                                        onPrimary: Colors.white,
+                                                        onSurface:
+                                                            AppColors.textDark,
+                                                      ),
+                                                    ),
+                                                    child: CalendarDatePicker(
+                                                      initialDate: tempDate,
+                                                      firstDate: DateTime(2020),
+                                                      lastDate: DateTime.now().add(
+                                                        const Duration(days: 365 * 2),
+                                                      ),
+                                                      onDateChanged: (date) {
+                                                        setModalState(() {
+                                                          tempDate = date;
+                                                        });
+                                                      },
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 16),
+                                                Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.end,
+                                                  children: [
+                                                    TextButton(
+                                                      onPressed: () =>
+                                                          Navigator.pop(context),
+                                                      child: const Text(
+                                                        'Cancel',
+                                                        style: TextStyle(
+                                                          color:
+                                                              AppColors.textSecondary,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 12),
+                                                    GradientButton(
+                                                      onPressed: () => Navigator.pop(
+                                                        context,
+                                                        tempDate,
+                                                      ),
+                                                      borderRadius: 12,
+                                                      child: const Padding(
+                                                        padding:
+                                                            EdgeInsets.symmetric(
+                                                          horizontal: 20,
+                                                          vertical: 10,
+                                                        ),
+                                                        child: Text(
+                                                          'Confirm',
+                                                          style: TextStyle(
+                                                            color: Colors.white,
+                                                            fontWeight: FontWeight.bold,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                              );
+                              if (picked != null) {
+                                setState(() {
+                                  _selectedDate = DateTime(
+                                    picked.year,
+                                    picked.month,
+                                    picked.day,
+                                    _selectedDate.hour,
+                                    _selectedDate.minute,
+                                    _selectedDate.second,
+                                  );
+                                });
+                              }
+                            },
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 14,
                               ),
-                              items: const [
-                                DropdownMenuItem(value: 'Success', child: Text('Success')),
-                                DropdownMenuItem(value: 'Pending', child: Text('Pending')),
-                                DropdownMenuItem(value: 'Cancelled', child: Text('Cancelled')),
-                              ],
-                              onChanged: (val) {
-                                if (val != null) {
-                                  setState(() => _status = val);
-                                }
-                              },
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFAFAFA),
+                                border: Border.all(
+                                  color: Colors.grey[200]!,
+                                  width: 1.5,
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary.withValues(
+                                        alpha: 0.08,
+                                      ),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.calendar_today_rounded,
+                                      size: 16,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Selected Date',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: Colors.grey[500],
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          DateFormat('EEEE, d MMMM yyyy').format(
+                                            _selectedDate,
+                                          ),
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.textDark,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: Colors.grey[400],
+                                  ),
+                                ],
+                              ),
                             ),
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  value: _paymentMethod,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Payment Method',
+                                  ),
+                                  items: const [
+                                    DropdownMenuItem(value: 'QRIS', child: Text('QRIS')),
+                                    DropdownMenuItem(value: 'Cash', child: Text('Cash')),
+                                    DropdownMenuItem(value: 'Card', child: Text('Card')),
+                                  ],
+                                  onChanged: (val) {
+                                    if (val != null) {
+                                      setState(() => _paymentMethod = val);
+                                    }
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  value: _status,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Status',
+                                  ),
+                                  items: const [
+                                    DropdownMenuItem(value: 'Success', child: Text('Success')),
+                                    DropdownMenuItem(value: 'Pending', child: Text('Pending')),
+                                    DropdownMenuItem(value: 'Cancelled', child: Text('Cancelled')),
+                                  ],
+                                  onChanged: (val) {
+                                    if (val != null) {
+                                      setState(() => _status = val);
+                                    }
+                                  },
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -583,8 +820,8 @@ class _AdminEditOrderPageState extends State<AdminEditOrderPage> {
                                                       decoration: BoxDecoration(
                                                         color: Colors.grey[100],
                                                         shape: BoxShape.circle,
-                                                    ),
-                                                    child: const Icon(Icons.add, size: 14, color: AppColors.primary),
+                                                      ),
+                                                      child: const Icon(Icons.add, size: 14, color: AppColors.primary),
                                                     ),
                                                   ),
                                                 ],
@@ -696,7 +933,7 @@ class _AdminEditOrderPageState extends State<AdminEditOrderPage> {
                         Expanded(
                           child: GradientButton(
                             onPressed: _saveOrder,
-                            child: const Text('Save Changes'),
+                            child: Text(_isEditMode ? 'Save Changes' : 'Save Record'),
                           ),
                         ),
                       ],
@@ -1050,8 +1287,25 @@ class _AdminEditOrderPageState extends State<AdminEditOrderPage> {
                           child: GradientButton(
                             onPressed: () {
                               for (final variant in menuItem.variants) {
-                                if (variant.isRequired && tempSelected[variant.name] == null) {
-                                  showAppToast(context, 'Please select an option for ${variant.name}', type: AppToastType.info);
+                                final selectedForVariant = tempSelected.entries
+                                    .where(
+                                      (e) =>
+                                          e.key == variant.name ||
+                                          e.key.startsWith('${variant.name}:'),
+                                    )
+                                    .map((e) => e.value)
+                                    .toList();
+
+                                final minRequired = (variant.isRequired || variant.minSelections > 0)
+                                    ? (variant.minSelections > 0 ? variant.minSelections : 1)
+                                    : 0;
+
+                                if (selectedForVariant.length < minRequired) {
+                                  showAppToast(
+                                    context,
+                                    'Please select an option for ${variant.name}',
+                                    type: AppToastType.info,
+                                  );
                                   return;
                                 }
                               }

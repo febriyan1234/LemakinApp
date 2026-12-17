@@ -67,6 +67,7 @@ Future<void> init() async {
       getMenuDetailUseCase: sl(),
       addItemToCartUseCase: sl(),
       cartCubit: sl(),
+      orderRepository: sl(),
     ),
   );
 

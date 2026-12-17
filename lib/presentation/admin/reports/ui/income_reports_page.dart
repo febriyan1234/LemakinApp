@@ -257,7 +257,31 @@ class _IncomeReportsPageState extends State<IncomeReportsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AdminReportsCubit, AdminReportsState>(
+    return BlocConsumer<AdminReportsCubit, AdminReportsState>(
+      listener: (context, state) {
+        if (state is AdminReportsLoaded) {
+          if (state.actionSuccessMessage != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.actionSuccessMessage!),
+                backgroundColor: AppColors.success,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+            _cubit.clearMessages();
+          }
+          if (state.actionErrorMessage != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.actionErrorMessage!),
+                backgroundColor: AppColors.error,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+            _cubit.clearMessages();
+          }
+        }
+      },
       builder: (context, state) {
         if (state is AdminReportsLoading) {
           return const Center(
@@ -349,6 +373,42 @@ class _IncomeReportsPageState extends State<IncomeReportsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Total Income Header & Add Income Action Row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Income Overview',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textDark,
+                        ),
+                      ),
+                      GradientButton(
+                        onPressed: () => context.go('/admin/reports/income/add'),
+                        borderRadius: 12,
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.add, size: 20, color: Colors.white),
+                            SizedBox(width: 8),
+                            Text(
+                              'Add Income',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
                   // Financial Stats Cards
                   _buildReportStats(state),
                   const SizedBox(height: 24),

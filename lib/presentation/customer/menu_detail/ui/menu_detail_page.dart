@@ -294,10 +294,15 @@ class _MenuDetailPageState extends State<MenuDetailPage> {
                                                             .start,
                                                     children: [
                                                       Expanded(
-                                                        child: Text(
-                                                          item.name,
-                                                          style:
-                                                              const TextStyle(
+                                                        child: Column(
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
+                                                          children: [
+                                                            Text(
+                                                              item.name,
+                                                              style:
+                                                                  const TextStyle(
                                                                 fontSize: 22,
                                                                 fontWeight:
                                                                     FontWeight
@@ -305,6 +310,62 @@ class _MenuDetailPageState extends State<MenuDetailPage> {
                                                                 color: AppColors
                                                                     .textDark,
                                                               ),
+                                                            ),
+                                                            if (state.soldCount > 0) ...[
+                                                              const SizedBox(height: 6),
+                                                              Container(
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .symmetric(
+                                                                  horizontal: 8,
+                                                                  vertical: 3.5,
+                                                                ),
+                                                                decoration:
+                                                                    BoxDecoration(
+                                                                  color: Colors
+                                                                      .orange
+                                                                      .withValues(
+                                                                    alpha: 0.1,
+                                                                  ),
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                    6,
+                                                                  ),
+                                                                ),
+                                                                child: Row(
+                                                                  mainAxisSize:
+                                                                      MainAxisSize
+                                                                          .min,
+                                                                  children: [
+                                                                    Icon(
+                                                                      Icons
+                                                                          .local_fire_department_rounded,
+                                                                      size: 13,
+                                                                      color: Colors
+                                                                          .orange[800],
+                                                                    ),
+                                                                    const SizedBox(
+                                                                      width: 4,
+                                                                    ),
+                                                                    Text(
+                                                                      '${state.soldCount} Terjual',
+                                                                      style:
+                                                                          TextStyle(
+                                                                        fontSize:
+                                                                            11,
+                                                                        fontWeight:
+                                                                            FontWeight
+                                                                                .bold,
+                                                                        color: Colors
+                                                                            .orange[900],
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ],
                                                         ),
                                                       ),
                                                       const SizedBox(width: 8),

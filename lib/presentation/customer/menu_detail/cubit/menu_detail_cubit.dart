@@ -4,6 +4,7 @@ import '../../../../domain/entities/menu_item.dart';
 import '../../../../domain/entities/cart_item.dart';
 import '../../../../domain/usecases/get_menu_detail_usecase.dart';
 import '../../../../domain/usecases/add_item_to_cart_usecase.dart';
+import '../../../../domain/repositories/order_repository.dart';
 import '../../cart/cubit/cart_cubit.dart';
 import '../../cart/cubit/cart_state.dart';
 
@@ -11,11 +12,13 @@ class MenuDetailCubit extends Cubit<MenuDetailState> {
   final GetMenuDetailUseCase getMenuDetailUseCase;
   final AddItemToCartUseCase addItemToCartUseCase;
   final CartCubit cartCubit;
+  final OrderRepository? orderRepository;
 
   MenuDetailCubit({
     required this.getMenuDetailUseCase,
     required this.addItemToCartUseCase,
     required this.cartCubit,
+    this.orderRepository,
   }) : super(MenuDetailInitial());
 
   Future<void> fetchItemDetails(
@@ -46,12 +49,29 @@ class MenuDetailCubit extends Cubit<MenuDetailState> {
           }
         }
 
+        int soldCount = 0;
+        if (orderRepository != null) {
+          try {
+            final orders = await orderRepository!.getOrders();
+            for (final o in orders) {
+              if (o.status.toLowerCase() == 'success') {
+                for (final ci in o.items) {
+                  if (ci.menuItem.id == item.id || ci.menuItem.name == item.name) {
+                    soldCount += ci.quantity;
+                  }
+                }
+              }
+            }
+          } catch (_) {}
+        }
+
         emit(
           MenuDetailLoaded(
             menuItem: item,
             selectedVariants: selected,
             quantity: qty,
             editCartItemId: editCartItemId,
+            soldCount: soldCount,
           ),
         );
       } else {

@@ -111,11 +111,65 @@ void main() {
       stock: 10,
     );
 
+    final itemD = const MenuItem(
+      id: 'item_d',
+      name: 'Item D',
+      description: 'Desc D',
+      price: 18000,
+      imageUrl: '',
+      categoryId: 'cat_rice',
+      isActive: true,
+      stock: 10,
+    );
+    final itemE = const MenuItem(
+      id: 'item_e',
+      name: 'Item E',
+      description: 'Desc E',
+      price: 20000,
+      imageUrl: '',
+      categoryId: 'cat_rice',
+      isActive: true,
+      stock: 10,
+    );
+
     setUp(() {
       menuRepository = FakeMenuRepository(
         categories: [category],
-        items: [itemA, itemB, itemC],
+        items: [itemA, itemB, itemC, itemD, itemE],
       );
+    });
+
+    test('should limit best sellers to top 3 items even if more items have sales', () async {
+      final order = OrderEntity(
+        id: 'ORD_TOP',
+        customer: const CustomerInfo(name: 'Top', phone: '', address: ''),
+        items: [
+          CartItem(id: 'c_a', menuItem: itemA, quantity: 10, selectedVariants: const {}),
+          CartItem(id: 'c_b', menuItem: itemB, quantity: 20, selectedVariants: const {}),
+          CartItem(id: 'c_c', menuItem: itemC, quantity: 5, selectedVariants: const {}),
+          CartItem(id: 'c_d', menuItem: itemD, quantity: 15, selectedVariants: const {}),
+          CartItem(id: 'c_e', menuItem: itemE, quantity: 8, selectedVariants: const {}),
+        ],
+        total: 500000,
+        createdAt: DateTime.now(),
+        status: 'Success',
+      );
+
+      orderRepository = FakeOrderRepository(orders: [order]);
+      getMenuUseCase = GetMenuUseCase(menuRepository);
+      menuCubit = MenuCubit(
+        getMenuUseCase: getMenuUseCase,
+        orderRepository: orderRepository,
+      );
+
+      await menuCubit.fetchMenu();
+
+      final state = menuCubit.state as MenuLoaded;
+      expect(state.bestSellers.length, 3);
+      // Top 3 in order: Item B (20), Item D (15), Item A (10)
+      expect(state.bestSellers[0].id, 'item_b');
+      expect(state.bestSellers[1].id, 'item_d');
+      expect(state.bestSellers[2].id, 'item_a');
     });
 
     test('should fetch menus and calculate best sellers correctly based on order quantities', () async {
@@ -173,7 +227,11 @@ void main() {
       // Item B: 1 (order 1) + 4 (order 2) = 5
       // Item A: 3 (order 1) = 3
       // Item C: 0 (orderFailed is ignored) = 0
-      // So order should be [Item B, Item A]
+      // Sold counts checks
+      expect(state.soldCounts['item_b'], 5);
+      expect(state.soldCounts['item_a'], 3);
+      expect(state.soldCounts['item_c'], null);
+
       expect(state.bestSellers.length, 2);
       expect(state.bestSellers[0].id, 'item_b');
       expect(state.bestSellers[1].id, 'item_a');

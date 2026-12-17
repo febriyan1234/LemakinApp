@@ -44,6 +44,7 @@ class AppRoutes {
   static const String adminMenuAdd = '/admin/menu/add';
   static const String adminMenuEdit = '/admin/menu/edit/:id';
   static const String adminIncomeReports = '/admin/reports/income';
+  static const String adminIncomeAdd = '/admin/reports/income/add';
   static const String adminOrderEdit = '/admin/reports/income/edit';
   static const String adminExpenseReports = '/admin/reports/expense';
   static const String adminExpenseAdd = '/admin/reports/expense/add';
@@ -174,9 +175,21 @@ class AppRoutes {
                     const NoTransitionPage(child: IncomeReportsPage()),
                 routes: [
                   GoRoute(
+                    path: 'add',
+                    builder: (context, state) =>
+                        const AdminEditOrderPage(),
+                  ),
+                  GoRoute(
                     path: 'edit',
                     builder: (context, state) {
-                      final order = state.extra as OrderEntity;
+                      final order = state.extra as OrderEntity?;
+                      return AdminEditOrderPage(order: order);
+                    },
+                  ),
+                  GoRoute(
+                    path: 'edit/:id',
+                    builder: (context, state) {
+                      final order = state.extra as OrderEntity?;
                       return AdminEditOrderPage(order: order);
                     },
                   ),

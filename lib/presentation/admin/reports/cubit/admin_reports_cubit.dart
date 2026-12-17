@@ -214,6 +214,15 @@ class AdminReportsCubit extends Cubit<AdminReportsState> {
     }
   }
 
+  Future<void> addOrder(OrderEntity order) async {
+    try {
+      await orderRepository.createOrder(order);
+      await refreshReports(successMsg: 'Order ${order.id} created successfully');
+    } catch (e) {
+      await refreshReports(errorMsg: 'Failed to create order: ${e.toString()}');
+    }
+  }
+
   Future<void> updateOrder(OrderEntity order) async {
     try {
       await orderRepository.updateOrder(order);

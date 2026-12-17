@@ -11,7 +11,7 @@ class MenuCubit extends Cubit<MenuState> {
   MenuCubit({required this.getMenuUseCase, required this.orderRepository})
     : super(MenuInitial());
 
-  Future<List<MenuItem>> _getBestSellers(List<MenuItem> allItems) async {
+  Future<Map<String, int>> _getSoldCounts() async {
     try {
       final orders = await orderRepository.getOrders();
       final Map<String, int> salesCountMap = {};
@@ -21,25 +21,37 @@ class MenuCubit extends Cubit<MenuState> {
             final itemId = item.menuItem.id;
             salesCountMap[itemId] =
                 (salesCountMap[itemId] ?? 0) + item.quantity;
+            if (item.menuItem.name.isNotEmpty) {
+              salesCountMap[item.menuItem.name] =
+                  (salesCountMap[item.menuItem.name] ?? 0) + item.quantity;
+            }
           }
         }
       }
+      return salesCountMap;
+    } catch (_) {
+      return {};
+    }
+  }
 
-      final bestSellers = allItems
-          .where((item) =>
+  List<MenuItem> _computeBestSellers(
+    List<MenuItem> allItems,
+    Map<String, int> salesCountMap,
+  ) {
+    final bestSellers = allItems
+        .where(
+          (item) =>
               item.isActive &&
               item.stock != 0 &&
-              (salesCountMap[item.id] ?? 0) > 0)
-          .toList();
-      bestSellers.sort((a, b) {
-        final countA = salesCountMap[a.id] ?? 0;
-        final countB = salesCountMap[b.id] ?? 0;
-        return countB.compareTo(countA); // descending
-      });
-      return bestSellers;
-    } catch (_) {
-      return [];
-    }
+              ((salesCountMap[item.id] ?? salesCountMap[item.name] ?? 0) > 0),
+        )
+        .toList();
+    bestSellers.sort((a, b) {
+      final countA = salesCountMap[a.id] ?? salesCountMap[a.name] ?? 0;
+      final countB = salesCountMap[b.id] ?? salesCountMap[b.name] ?? 0;
+      return countB.compareTo(countA); // descending
+    });
+    return bestSellers.take(3).toList();
   }
 
   Future<void> fetchMenu() async {
@@ -53,7 +65,8 @@ class MenuCubit extends Cubit<MenuState> {
       final recommended = await getMenuUseCase.getRecommendedItems(
         includeInactive: false,
       );
-      final bestSellers = await _getBestSellers(items);
+      final soldCounts = await _getSoldCounts();
+      final bestSellers = _computeBestSellers(items, soldCounts);
 
       emit(
         MenuLoaded(
@@ -62,6 +75,7 @@ class MenuCubit extends Cubit<MenuState> {
           allMenuItems: items,
           recommendedItems: recommended,
           bestSellers: bestSellers,
+          soldCounts: soldCounts,
           selectedCategoryId: 'All',
           searchQuery: '',
         ),
@@ -88,7 +102,8 @@ class MenuCubit extends Cubit<MenuState> {
         final recommended = await getMenuUseCase.getRecommendedItems(
           includeInactive: false,
         );
-        final bestSellers = await _getBestSellers(allItems);
+        final soldCounts = await _getSoldCounts();
+        final bestSellers = _computeBestSellers(allItems, soldCounts);
 
         emit(
           currentState.copyWith(
@@ -97,6 +112,7 @@ class MenuCubit extends Cubit<MenuState> {
             allMenuItems: allItems,
             recommendedItems: recommended,
             bestSellers: bestSellers,
+            soldCounts: soldCounts,
           ),
         );
       } catch (e) {

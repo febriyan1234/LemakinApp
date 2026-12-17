@@ -35,30 +35,9 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
 
       final now = DateTime.now();
       final todayStart = DateTime(now.year, now.month, now.day);
-      final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
-      // 3. Compute today's cards
-      final todayOrders = allOrders.where(
-        (o) =>
-            o.createdAt.isAfter(todayStart) && o.createdAt.isBefore(todayEnd),
-      );
-      final double todaySales = todayOrders.fold(
-        0.0,
-        (sum, o) => sum + o.total,
-      );
-      final double todayIncome = todayOrders
-          .where((o) => o.status.toLowerCase() == 'success')
-          .fold(0.0, (sum, o) => sum + o.total);
-
-      final todayExpensesList = allExpenses.where(
-        (e) => e.date.isAfter(todayStart) && e.date.isBefore(todayEnd),
-      );
-      final double todayExpenses = todayExpensesList.fold(
-        0.0,
-        (sum, e) => sum + e.amount,
-      );
-
-      // 4. Filter orders and expenses based on selected period
+      // 3. Filter orders and expenses based on selected period
       DateTime filterStart = todayStart; // Default Today
       DateTime filterEnd = todayEnd;
 
@@ -66,28 +45,32 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
         filterStart = todayStart;
         filterEnd = todayEnd;
       } else if (period == 'Yesterday') {
-        filterStart = todayStart.subtract(const Duration(days: 1));
+        final yesterday = todayStart.subtract(const Duration(days: 1));
+        filterStart = DateTime(yesterday.year, yesterday.month, yesterday.day);
         filterEnd = DateTime(
-          filterStart.year,
-          filterStart.month,
-          filterStart.day,
+          yesterday.year,
+          yesterday.month,
+          yesterday.day,
           23,
           59,
           59,
+          999,
         );
       } else if (period == 'Last 7 Days') {
-        filterStart = DateTime(
+        final start = DateTime(
           now.year,
           now.month,
           now.day,
         ).subtract(const Duration(days: 6));
+        filterStart = DateTime(start.year, start.month, start.day);
         filterEnd = todayEnd;
       } else if (period == 'Last 30 Days') {
-        filterStart = DateTime(
+        final start = DateTime(
           now.year,
           now.month,
           now.day,
         ).subtract(const Duration(days: 29));
+        filterStart = DateTime(start.year, start.month, start.day);
         filterEnd = todayEnd;
       } else if (period == 'Custom' && startDate != null && endDate != null) {
         filterStart = DateTime(startDate.year, startDate.month, startDate.day);
@@ -98,18 +81,35 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
           23,
           59,
           59,
+          999,
         );
       }
 
       final periodOrders = allOrders
           .where(
             (o) =>
-                o.createdAt.isAfter(filterStart) &&
-                o.createdAt.isBefore(filterEnd),
+                !o.createdAt.isBefore(filterStart) &&
+                !o.createdAt.isAfter(filterEnd),
           )
           .toList();
 
-      // 5. Aggregate Best Sellers (across selected period)
+      final double periodSales = periodOrders.fold(
+        0.0,
+        (sum, o) => sum + o.total,
+      );
+      final double periodIncome = periodOrders
+          .where((o) => o.status.toLowerCase() == 'success')
+          .fold(0.0, (sum, o) => sum + o.total);
+
+      final periodExpensesList = allExpenses.where(
+        (e) => !e.date.isBefore(filterStart) && !e.date.isAfter(filterEnd),
+      );
+      final double periodExpenses = periodExpensesList.fold(
+        0.0,
+        (sum, e) => sum + e.amount,
+      );
+
+      // 4. Aggregate Best Sellers (across selected period)
       final Map<String, _SellerAggregator> bestSellersMap = {};
       for (final order in periodOrders) {
         if (order.status.toLowerCase() == 'success') {
@@ -143,7 +143,7 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
       });
       final topBestSellers = bestSellersList.take(3).toList();
 
-      // 6. Generate Sales Chart Data
+      // 5. Generate Sales Chart Data
       final List<SalesChartData> chartDataList = [];
 
       if (period == 'Today' || period == 'Yesterday') {
@@ -179,11 +179,11 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
             now.day,
           ).subtract(Duration(days: i));
           final startDay = DateTime(date.year, date.month, date.day);
-          final endDay = DateTime(date.year, date.month, date.day, 23, 59, 59);
+          final endDay = DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
 
           final dayOrders = allOrders.where(
             (o) =>
-                o.createdAt.isAfter(startDay) && o.createdAt.isBefore(endDay),
+                !o.createdAt.isBefore(startDay) && !o.createdAt.isAfter(endDay),
           );
           final count = dayOrders.length;
           final sales = dayOrders.fold(0.0, (sum, o) => sum + o.total);
@@ -216,11 +216,12 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
               23,
               59,
               59,
+              999,
             );
 
             final dayOrders = allOrders.where(
               (o) =>
-                  o.createdAt.isAfter(startDay) && o.createdAt.isBefore(endDay),
+                  !o.createdAt.isBefore(startDay) && !o.createdAt.isAfter(endDay),
             );
             final count = dayOrders.length;
             final sales = dayOrders.fold(0.0, (sum, o) => sum + o.total);
@@ -242,6 +243,7 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
           final int chunkSize = (totalDays / 6).ceil();
           for (int i = 0; i < 6; i++) {
             final chunkStart = filterStart.add(Duration(days: i * chunkSize));
+            if (chunkStart.isAfter(filterEnd)) break;
             var chunkEnd = chunkStart.add(Duration(days: chunkSize - 1));
             if (chunkEnd.isAfter(filterEnd)) chunkEnd = filterEnd;
 
@@ -257,12 +259,13 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
               23,
               59,
               59,
+              999,
             );
 
             final chunkOrders = allOrders.where(
               (o) =>
-                  o.createdAt.isAfter(startInterval) &&
-                  o.createdAt.isBefore(endInterval),
+                  !o.createdAt.isBefore(startInterval) &&
+                  !o.createdAt.isAfter(endInterval),
             );
             final count = chunkOrders.length;
             final sales = chunkOrders.fold(0.0, (sum, o) => sum + o.total);
@@ -293,9 +296,9 @@ class AdminDashboardCubit extends Cubit<AdminDashboardState> {
 
       emit(
         AdminDashboardLoaded(
-          todaySales: todaySales,
-          todayIncome: todayIncome,
-          todayExpenses: todayExpenses,
+          todaySales: periodSales,
+          todayIncome: periodIncome,
+          todayExpenses: periodExpenses,
           totalTransactions: periodOrders.length,
           activeMenus: activeMenusCount,
           inactiveMenus: inactiveMenusCount,

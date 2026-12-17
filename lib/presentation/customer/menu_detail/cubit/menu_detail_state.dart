@@ -19,6 +19,7 @@ class MenuDetailLoaded extends MenuDetailState {
   selectedVariants; // variantName -> selected option
   final String? validationError;
   final String? editCartItemId;
+  final int soldCount;
 
   const MenuDetailLoaded({
     required this.menuItem,
@@ -26,6 +27,7 @@ class MenuDetailLoaded extends MenuDetailState {
     this.selectedVariants = const {},
     this.validationError,
     this.editCartItemId,
+    this.soldCount = 0,
   });
 
   double get totalPrice {
@@ -43,6 +45,7 @@ class MenuDetailLoaded extends MenuDetailState {
     selectedVariants,
     validationError,
     editCartItemId,
+    soldCount,
   ];
 
   MenuDetailLoaded copyWith({
@@ -52,6 +55,7 @@ class MenuDetailLoaded extends MenuDetailState {
     String? validationError,
     bool clearError = false,
     String? editCartItemId,
+    int? soldCount,
   }) {
     return MenuDetailLoaded(
       menuItem: menuItem ?? this.menuItem,
@@ -61,6 +65,7 @@ class MenuDetailLoaded extends MenuDetailState {
           ? null
           : (validationError ?? this.validationError),
       editCartItemId: editCartItemId ?? this.editCartItemId,
+      soldCount: soldCount ?? this.soldCount,
     );
   }
 }

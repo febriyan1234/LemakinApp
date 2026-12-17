@@ -11,6 +11,7 @@ class MenuCard extends StatelessWidget {
   final bool isBestSeller;
   final bool isClosed;
   final String? location;
+  final int? soldCount;
   final VoidCallback? onIncrement;
   final VoidCallback? onDecrement;
 
@@ -22,11 +23,20 @@ class MenuCard extends StatelessWidget {
     this.isBestSeller = false,
     this.isClosed = false,
     this.location,
+    this.soldCount,
     this.onIncrement,
     this.onDecrement,
   });
 
   bool get isNear => location?.trim().toLowerCase() == 'near';
+
+  String _formatSoldCount(int count) {
+    if (count >= 1000) {
+      final formatted = (count / 1000).toStringAsFixed(1).replaceAll('.0', '');
+      return '$formatted rb+ terjual';
+    }
+    return '$count terjual';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -157,16 +167,24 @@ class MenuCard extends StatelessWidget {
                         left: 0,
                         right: 0,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 4.5),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 4.5,
+                            horizontal: 4,
+                          ),
                           decoration: const BoxDecoration(
                             gradient: LinearGradient(
                               colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
                             ),
                           ),
                           alignment: Alignment.center,
-                          child: const Text(
-                            'Pre-Order',
-                            style: TextStyle(
+                          child: Text(
+                            item.poNotes != null && item.poNotes!.isNotEmpty
+                                ? 'Pre-Order • ${item.poNotes}'
+                                : 'Pre-Order',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 9.5,
                               fontWeight: FontWeight.bold,
@@ -290,6 +308,15 @@ class MenuCard extends StatelessWidget {
                           fontSize: 10,
                           color: AppColors.textLight,
                           decoration: TextDecoration.lineThrough,
+                        ),
+                      ),
+                    if (soldCount != null && soldCount! > 0)
+                      Text(
+                        _formatSoldCount(soldCount!),
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          color: Colors.grey[500],
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                   ],
@@ -517,16 +544,24 @@ class MenuCard extends StatelessWidget {
                     left: 0,
                     right: 0,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 3,
+                        horizontal: 4,
+                      ),
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
                           colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
                         ),
                       ),
                       alignment: Alignment.center,
-                      child: const Text(
-                        'Pre-Order',
-                        style: TextStyle(
+                      child: Text(
+                        item.poNotes != null && item.poNotes!.isNotEmpty
+                            ? 'Pre-Order • ${item.poNotes}'
+                            : 'Pre-Order',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 8,
                           fontWeight: FontWeight.bold,
@@ -651,26 +686,41 @@ class MenuCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 4,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            CurrencyFormatter.format(item.price),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
-                            ),
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 4,
+                            children: [
+                              Text(
+                                CurrencyFormatter.format(item.price),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                              if (item.originalPrice != null &&
+                                  item.originalPrice! > item.price)
+                                Text(
+                                  CurrencyFormatter.format(item.originalPrice!),
+                                  style: const TextStyle(
+                                    fontSize: 9,
+                                    color: AppColors.textLight,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                            ],
                           ),
-                          if (item.originalPrice != null &&
-                              item.originalPrice! > item.price)
+                          if (soldCount != null && soldCount! > 0)
                             Text(
-                              CurrencyFormatter.format(item.originalPrice!),
-                              style: const TextStyle(
+                              _formatSoldCount(soldCount!),
+                              style: TextStyle(
                                 fontSize: 9,
-                                color: AppColors.textLight,
-                                decoration: TextDecoration.lineThrough,
+                                color: Colors.grey[500],
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                         ],
