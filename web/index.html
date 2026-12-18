@@ -56,8 +56,11 @@
   <meta name="description" content="Jajanan by Lemakin">
 
   <!-- iOS meta tags & icons -->
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Jajanan by Lemakin">
   <link rel="apple-touch-icon" href="icons/Icon-192.png?v=2">
 
@@ -68,6 +71,22 @@
   <title>Jajanan by Lemakin</title>
   <link rel="manifest" href="manifest.json?v=2">
   <style>
+    /* Lock outer viewport to prevent iPad Safari overscroll/pull-to-exit fullscreen */
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      overscroll-behavior-y: none;
+      touch-action: none;
+      position: fixed;
+      inset: 0;
+      -webkit-overflow-scrolling: auto;
+    }
+
     /* Force initial loading indicators and progress bars to orange (#FF6500) */
     progress {
       accent-color: #FF6500 !important;

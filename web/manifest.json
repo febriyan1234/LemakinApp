@@ -3,10 +3,11 @@
     "short_name": "lemakin_app",
     "start_url": ".",
     "display": "standalone",
+    "display_override": ["fullscreen", "standalone"],
     "background_color": "#FF6500",
     "theme_color": "#FF6500",
     "description": "Jajanan by Lemakin",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

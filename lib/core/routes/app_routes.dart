@@ -4,6 +4,10 @@ import '../di/injection_container.dart' as di;
 import '../utils/analytics_service.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/entities/menu_item.dart';
+import '../../domain/repositories/admin_auth_repository.dart';
+
+// Portal root page
+import '../../presentation/portal/ui/root_portal_page.dart';
 
 // Customer pages
 import '../../presentation/customer/landing/ui/landing_page.dart';
@@ -12,6 +16,9 @@ import '../../presentation/customer/menu_detail/ui/menu_detail_page.dart';
 import '../../presentation/customer/checkout/ui/checkout_page.dart';
 import '../../presentation/customer/checkout/ui/order_success_page.dart';
 import '../../presentation/customer/qris/ui/qris_page.dart';
+
+// Cashier POS page
+import '../../presentation/cashier/ui/cashier_pos_page.dart';
 
 // Admin pages & cubits
 import '../../presentation/admin/auth/ui/admin_login_page.dart';
@@ -30,12 +37,16 @@ import '../../presentation/admin/landing_config/ui/admin_landing_config_page.dar
 import '../../domain/entities/expense.dart';
 
 class AppRoutes {
+  static const String root = '/root';
   static const String landing = '/landing';
   static const String menu = '/menu';
   static const String menuDetail = '/menu/:id';
   static const String checkout = '/checkout';
   static const String success = '/success';
   static const String qris = '/qris';
+
+  // Cashier POS route
+  static const String cashier = '/cashier';
 
   // Admin routes
   static const String adminLogin = '/admin/login';
@@ -55,11 +66,20 @@ class AppRoutes {
     initialLocation: menu,
     observers: AnalyticsService.observers,
     routes: [
-      // ----------------- Customer Routes -----------------
+      // ----------------- Default Empty Path -> Menu -----------------
       GoRoute(
-        path: landing,
-        builder: (context, state) => const LandingPage(),
+        path: '/',
+        redirect: (context, state) => menu,
       ),
+
+      // ----------------- Root Portal Route (/root) -----------------
+      GoRoute(
+        path: root,
+        builder: (context, state) => const RootPortalPage(),
+      ),
+
+      // ----------------- Customer Routes -----------------
+      GoRoute(path: landing, builder: (context, state) => const LandingPage()),
       GoRoute(
         path: menu,
         builder: (context, state) {
@@ -91,15 +111,29 @@ class AppRoutes {
           return OrderSuccessPage(order: order);
         },
       ),
+      GoRoute(path: qris, builder: (context, state) => const QrisPage()),
+
+      // ----------------- Cashier POS Route -----------------
       GoRoute(
-        path: qris,
-        builder: (context, state) => const QrisPage(),
+        path: cashier,
+        redirect: (context, state) async {
+          final isLoggedIn = await di.sl<AdminAuthRepository>().isLoggedIn();
+          if (!isLoggedIn) {
+            return '$adminLogin?redirect=$cashier';
+          }
+          return null;
+        },
+        builder: (context, state) => const CashierPosPage(),
       ),
 
       // ----------------- Admin Routes -----------------
       GoRoute(
         path: adminLogin,
-        builder: (context, state) => const AdminLoginPage(),
+        builder: (context, state) {
+          final redirectTo =
+              state.uri.queryParameters['redirect'] ?? adminDashboard;
+          return AdminLoginPage(redirectTo: redirectTo);
+        },
       ),
       GoRoute(
         path: adminLandingConfig,
@@ -178,8 +212,7 @@ class AppRoutes {
                 routes: [
                   GoRoute(
                     path: 'add',
-                    builder: (context, state) =>
-                        const AdminEditOrderPage(),
+                    builder: (context, state) => const AdminEditOrderPage(),
                   ),
                   GoRoute(
                     path: 'edit',

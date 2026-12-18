@@ -8,7 +8,9 @@ import '../cubit/admin_auth_cubit.dart';
 import '../cubit/admin_auth_state.dart';
 
 class AdminLoginPage extends StatefulWidget {
-  const AdminLoginPage({super.key});
+  final String redirectTo;
+
+  const AdminLoginPage({super.key, this.redirectTo = '/admin/dashboard'});
 
   @override
   State<AdminLoginPage> createState() => _AdminLoginPageState();
@@ -20,12 +22,14 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
+  bool get _isCashierLogin => widget.redirectTo.startsWith('/cashier');
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (context.read<AdminAuthCubit>().state is AdminAuthAuthenticated) {
-        context.go('/admin/dashboard');
+        context.go(widget.redirectTo);
       }
     });
   }
@@ -78,18 +82,22 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
-                'Lemakin Admin Portal',
-                style: TextStyle(
+              Text(
+                _isCashierLogin
+                    ? 'Lemakin Cashier Login'
+                    : 'Lemakin Admin Portal',
+                style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textDark,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Enter details to access the dashboard',
-                style: TextStyle(
+              Text(
+                _isCashierLogin
+                    ? 'Masuk untuk mengakses halaman Cashier POS'
+                    : 'Enter details to access the dashboard',
+                style: const TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,
                 ),
@@ -114,7 +122,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                 child: BlocConsumer<AdminAuthCubit, AdminAuthState>(
                   listener: (context, state) {
                     if (state is AdminAuthAuthenticated) {
-                      context.go('/admin/dashboard');
+                      context.go(widget.redirectTo);
                     }
                   },
                   builder: (context, state) {
