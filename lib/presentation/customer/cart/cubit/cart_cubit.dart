@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'cart_state.dart';
+import '../../../../core/utils/analytics_service.dart';
 import '../../../../domain/entities/cart_item.dart';
 import '../../../../domain/usecases/get_cart_usecase.dart';
 import '../../../../domain/usecases/add_item_to_cart_usecase.dart';
@@ -36,6 +37,7 @@ class CartCubit extends Cubit<CartState> {
     emit(CartLoading());
     try {
       final items = await addItemToCartUseCase.execute(item);
+      AnalyticsService.logAddToCart(item: item);
       emit(CartLoaded(items: items));
     } catch (e) {
       emit(CartError(e.toString()));

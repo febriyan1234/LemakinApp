@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'menu_detail_state.dart';
+import '../../../../core/utils/analytics_service.dart';
 import '../../../../domain/entities/menu_item.dart';
 import '../../../../domain/entities/cart_item.dart';
 import '../../../../domain/usecases/get_menu_detail_usecase.dart';
@@ -64,6 +65,17 @@ class MenuDetailCubit extends Cubit<MenuDetailState> {
             }
           } catch (_) {}
         }
+
+        if (location != null && location.trim().isNotEmpty) {
+          AnalyticsService.setUserLocation(location);
+        }
+        AnalyticsService.logMenuItemView(
+          itemId: item.id,
+          itemName: item.name,
+          categoryId: item.categoryId,
+          price: item.price,
+          location: location,
+        );
 
         emit(
           MenuDetailLoaded(

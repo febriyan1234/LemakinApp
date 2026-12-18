@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../di/injection_container.dart' as di;
+import '../utils/analytics_service.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/entities/menu_item.dart';
 
@@ -52,6 +53,7 @@ class AppRoutes {
 
   static final GoRouter router = GoRouter(
     initialLocation: menu,
+    observers: AnalyticsService.observers,
     routes: [
       // ----------------- Customer Routes -----------------
       GoRoute(

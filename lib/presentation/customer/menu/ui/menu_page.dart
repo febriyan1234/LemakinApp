@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/analytics_service.dart';
 import '../../../../core/utils/store_status_helper.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/shimmer_widget.dart';
@@ -54,6 +55,7 @@ class _MenuPageState extends State<MenuPage> {
   @override
   void initState() {
     super.initState();
+    AnalyticsService.logMenuView(location: widget.location);
     context.read<MenuCubit>().fetchMenu();
     context.read<CartCubit>().loadCart();
   }

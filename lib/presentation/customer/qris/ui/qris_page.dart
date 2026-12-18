@@ -1,16 +1,28 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/analytics_service.dart';
 import '../../../../core/widgets/gradient_button.dart';
 import '../../../../core/utils/app_toast.dart';
 import '../../../../core/widgets/app_loading_indicator.dart';
 import '../../../../core/utils/qris_downloader.dart'
     if (dart.library.html) '../../../../core/utils/qris_downloader_web.dart';
 
-class QrisPage extends StatelessWidget {
+class QrisPage extends StatefulWidget {
   const QrisPage({super.key});
 
   static const String qrisImageUrl =
       'https://res.cloudinary.com/bwvt8tlb/image/upload/v1787794809/qris_lemakin.jpg';
+
+  @override
+  State<QrisPage> createState() => _QrisPageState();
+}
+
+class _QrisPageState extends State<QrisPage> {
+  @override
+  void initState() {
+    super.initState();
+    AnalyticsService.logQrisView();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +91,7 @@ class QrisPage extends StatelessWidget {
                             aspectRatio:
                                 0.707, // Standard QRIS aspect ratio (approx A4 width/height)
                             child: Image.network(
-                              qrisImageUrl,
+                              QrisPage.qrisImageUrl,
                               fit: BoxFit.contain,
                               loadingBuilder:
                                   (context, child, loadingProgress) {
@@ -130,12 +142,13 @@ class QrisPage extends StatelessWidget {
                     // Download Button
                     GradientButton(
                       onPressed: () {
+                        AnalyticsService.logQrisDownload();
                         showAppToast(
                           context,
                           'Mengunduh gambar QRIS...',
                           type: AppToastType.success,
                         );
-                        downloadQris(qrisImageUrl, 'qris_lemakin.jpg');
+                        downloadQris(QrisPage.qrisImageUrl, 'qris_lemakin.jpg');
                       },
                       height: 50,
                       borderRadius: 16,

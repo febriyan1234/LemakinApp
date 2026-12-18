@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'menu_state.dart';
+import '../../../../core/utils/analytics_service.dart';
 import '../../../../domain/usecases/get_menu_usecase.dart';
 import '../../../../domain/entities/menu_item.dart';
 import '../../../../domain/repositories/order_repository.dart';
@@ -7,9 +9,16 @@ import '../../../../domain/repositories/order_repository.dart';
 class MenuCubit extends Cubit<MenuState> {
   final GetMenuUseCase getMenuUseCase;
   final OrderRepository orderRepository;
+  Timer? _searchAnalyticsDebounce;
 
   MenuCubit({required this.getMenuUseCase, required this.orderRepository})
     : super(MenuInitial());
+
+  @override
+  Future<void> close() {
+    _searchAnalyticsDebounce?.cancel();
+    return super.close();
+  }
 
   Future<Map<String, int>> _getSoldCounts() async {
     try {
@@ -126,6 +135,18 @@ class MenuCubit extends Cubit<MenuState> {
   Future<void> selectCategory(String categoryId) async {
     final currentState = state;
     if (currentState is MenuLoaded) {
+      String categoryName = categoryId;
+      for (final cat in currentState.categories) {
+        if (cat.id == categoryId) {
+          categoryName = cat.name;
+          break;
+        }
+      }
+      AnalyticsService.logMenuCategorySelect(
+        categoryId: categoryId,
+        categoryName: categoryName,
+      );
+
       emit(
         currentState.copyWith(isLoading: true, selectedCategoryId: categoryId),
       );
@@ -170,6 +191,19 @@ class MenuCubit extends Cubit<MenuState> {
             isLoading: false,
           ),
         );
+
+        _searchAnalyticsDebounce?.cancel();
+        if (query.trim().isNotEmpty) {
+          _searchAnalyticsDebounce = Timer(
+            const Duration(milliseconds: 700),
+            () {
+              AnalyticsService.logMenuSearch(
+                query: query,
+                resultCount: items.length,
+              );
+            },
+          );
+        }
       } catch (e) {
         emit(MenuError(e.toString()));
       }

@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'checkout_state.dart';
+import '../../../../core/utils/analytics_service.dart';
 import '../../../../domain/entities/order.dart';
 import '../../../../domain/usecases/create_order_usecase.dart';
 import '../../cart/cubit/cart_cubit.dart';
@@ -67,6 +68,8 @@ class CheckoutCubit extends Cubit<CheckoutState> {
       );
 
       await createOrderUseCase.execute(order);
+
+      await AnalyticsService.logPaymentSubmit(order: order);
 
       await cartCubit.clearCart();
 

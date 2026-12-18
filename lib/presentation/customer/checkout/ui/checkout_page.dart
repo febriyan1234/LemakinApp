@@ -8,6 +8,7 @@ import '../../../../core/utils/safari_redirect_helper.dart'
     if (dart.library.html) '../../../../core/utils/safari_redirect_helper_web.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/analytics_service.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/gradient_button.dart';
 import '../../../../core/widgets/app_loading_indicator.dart';
@@ -41,8 +42,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final cartState = context.read<CartCubit>().state;
-      if (cartState is CartLoaded && cartState.items.isEmpty) {
-        context.go('/menu');
+      if (cartState is CartLoaded) {
+        if (cartState.items.isEmpty) {
+          context.go('/menu');
+        } else {
+          AnalyticsService.logBeginCheckout(
+            items: cartState.items,
+            total: cartState.totalPrice,
+          );
+        }
       }
     });
   }

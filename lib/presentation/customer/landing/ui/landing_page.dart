@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/analytics_service.dart';
 import '../../../../core/utils/app_toast.dart';
 import '../../../../core/utils/store_status_helper.dart';
 
@@ -56,6 +57,7 @@ class LandingPage extends StatelessWidget {
   }
 
   void _handleShare(BuildContext context) {
+    AnalyticsService.logLandingClick('share');
     try {
       SharePlus.instance.share(
         ShareParams(
@@ -385,24 +387,34 @@ class LandingPage extends StatelessWidget {
                                   _buildSocialIcon(
                                     assetPath: 'assets/images/ic_wa.png',
                                     tooltip: 'WhatsApp',
-                                    onTap: () =>
-                                        _launchExternalUrl(context, waUrl),
+                                    onTap: () {
+                                      AnalyticsService.logLandingClick(
+                                        'whatsapp',
+                                      );
+                                      _launchExternalUrl(context, waUrl);
+                                    },
                                   ),
                                   const SizedBox(width: 14),
                                   _buildSocialIcon(
                                     assetPath: 'assets/images/ic_ig.webp',
                                     tooltip: 'Instagram',
-                                    onTap: () => _launchExternalUrl(
-                                      context,
-                                      instagramUrl,
-                                    ),
+                                    onTap: () {
+                                      AnalyticsService.logLandingClick(
+                                        'instagram',
+                                      );
+                                      _launchExternalUrl(context, instagramUrl);
+                                    },
                                   ),
                                   const SizedBox(width: 14),
                                   _buildSocialIcon(
                                     icon: Icons.location_on_outlined,
                                     tooltip: 'Google Maps',
-                                    onTap: () =>
-                                        _launchExternalUrl(context, mapsUrl),
+                                    onTap: () {
+                                      AnalyticsService.logLandingClick(
+                                        'google_maps',
+                                      );
+                                      _launchExternalUrl(context, mapsUrl);
+                                    },
                                   ),
                                 ],
                               ),
@@ -418,7 +430,12 @@ class LandingPage extends StatelessWidget {
                           delegate: SliverChildListDelegate([
                             // 1. Highlight Action Button (Pesan Sekarang)
                             _BlinkingOrderCard(
-                              onTap: () => context.push('/menu?location=near'),
+                              onTap: () {
+                                AnalyticsService.logLandingClick(
+                                  'pesan_sekarang',
+                                );
+                                context.push('/menu?location=near');
+                              },
                             ),
 
                             // Divider "atau"
@@ -466,10 +483,10 @@ class LandingPage extends StatelessWidget {
                               iconBgColor: const Color(
                                 0xFFEE4D2D,
                               ).withValues(alpha: 0.12),
-                              onTap: () => _launchExternalUrl(
-                                context,
-                                shopeeFoodUrl,
-                              ),
+                              onTap: () {
+                                AnalyticsService.logLandingClick('shopee_food');
+                                _launchExternalUrl(context, shopeeFoodUrl);
+                              },
                             ),
                             const SizedBox(height: 12),
 
@@ -480,8 +497,10 @@ class LandingPage extends StatelessWidget {
                               iconBgColor: const Color(
                                 0xFF00B14F,
                               ).withValues(alpha: 0.12),
-                              onTap: () =>
-                                  _launchExternalUrl(context, grabFoodUrl),
+                              onTap: () {
+                                AnalyticsService.logLandingClick('grab_food');
+                                _launchExternalUrl(context, grabFoodUrl);
+                              },
                             ),
                             const SizedBox(height: 12),
 
@@ -492,8 +511,10 @@ class LandingPage extends StatelessWidget {
                               iconBgColor: const Color(
                                 0xFFED2736,
                               ).withValues(alpha: 0.12),
-                              onTap: () =>
-                                  _launchExternalUrl(context, goFoodUrl),
+                              onTap: () {
+                                AnalyticsService.logLandingClick('go_food');
+                                _launchExternalUrl(context, goFoodUrl);
+                              },
                             ),
                             const SizedBox(height: 20),
 
@@ -525,10 +546,12 @@ class LandingPage extends StatelessWidget {
                               child: Material(
                                 color: Colors.transparent,
                                 child: InkWell(
-                                  onTap: () => _launchExternalUrl(
-                                    context,
-                                    waCateringUrl,
-                                  ),
+                                  onTap: () {
+                                    AnalyticsService.logLandingClick(
+                                      'catering_snack_box',
+                                    );
+                                    _launchExternalUrl(context, waCateringUrl);
+                                  },
                                   borderRadius: BorderRadius.circular(16),
                                   child: Padding(
                                     padding: const EdgeInsets.all(18),
