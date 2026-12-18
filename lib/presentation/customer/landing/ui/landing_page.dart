@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -415,7 +416,50 @@ class LandingPage extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         sliver: SliverList(
                           delegate: SliverChildListDelegate([
-                            // 1. Order via ShopeeFood
+                            // 1. Highlight Action Button (Pesan Sekarang)
+                            _BlinkingOrderCard(
+                              onTap: () => context.push('/menu?location=near'),
+                            ),
+
+                            // Divider "atau"
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Divider(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.2,
+                                      ),
+                                      thickness: 1,
+                                    ),
+                                  ),
+                                  const Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    child: Text(
+                                      'atau',
+                                      style: TextStyle(
+                                        color: Color(0xFF94A3B8),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Divider(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.2,
+                                      ),
+                                      thickness: 1,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // 2. Order via ShopeeFood
                             _buildLinkCard(
                               title: 'Order via ShopeeFood',
                               assetPath: 'assets/images/ic_shopee.png',
@@ -429,7 +473,7 @@ class LandingPage extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
 
-                            // 2. Order via GrabFood
+                            // 3. Order via GrabFood
                             _buildLinkCard(
                               title: 'Order via GrabFood',
                               assetPath: 'assets/images/ic_grab.png',
@@ -441,7 +485,7 @@ class LandingPage extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
 
-                            // 3. Order via GoFood
+                            // 4. Order via GoFood
                             _buildLinkCard(
                               title: 'Order via GoFood',
                               assetPath: 'assets/images/ic_gojek.webp',
@@ -536,64 +580,6 @@ class LandingPage extends StatelessWidget {
                                           Icons.chevron_right,
                                           color: Colors.white70,
                                           size: 22,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Highlight Action Button
-                            Container(
-                              width: double.infinity,
-                              height: 52,
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFFFF5E62),
-                                    Color(0xFFFF9966),
-                                  ],
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
-                                ),
-                                borderRadius: BorderRadius.circular(14),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.primary.withValues(
-                                      alpha: 0.4,
-                                    ),
-                                    blurRadius: 14,
-                                    offset: const Offset(0, 6),
-                                  ),
-                                ],
-                              ),
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: () =>
-                                      context.push('/menu?location=near'),
-                                  borderRadius: BorderRadius.circular(14),
-                                  child: const Center(
-                                    child: Row(
-                                      mainAxisAlignment:
-                                        MainAxisAlignment.center,
-                                      children: [
-                                        Icon(
-                                          Icons.restaurant,
-                                          color: Colors.white,
-                                          size: 20,
-                                        ),
-                                        SizedBox(width: 8),
-                                        Text(
-                                          'Buka Menu & Pesan Sekarang',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.bold,
-                                            letterSpacing: 0.3,
-                                          ),
                                         ),
                                       ],
                                     ),
@@ -813,6 +799,152 @@ class LandingPage extends StatelessWidget {
                   color: Color(0xFF94A3B8),
                   size: 20,
                 ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BlinkingOrderCard extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const _BlinkingOrderCard({required this.onTap});
+
+  @override
+  State<_BlinkingOrderCard> createState() => _BlinkingOrderCardState();
+}
+
+class _BlinkingOrderCardState extends State<_BlinkingOrderCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1600),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = _controller.value;
+        final isSweeping = t < 0.72;
+        final sweep = (t / 0.72).clamp(0.0, 1.0);
+        final slide = -1.8 + (sweep * 3.6);
+        final glow = isSweeping ? math.sin(sweep * math.pi) : 0.0;
+
+        return Transform.scale(
+          scale: 1.0 + (glow * 0.015),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: AppColors.primaryGradient,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.25 + (glow * 0.75)),
+                width: 1.8,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(
+                    0xFFFF5E62,
+                  ).withValues(alpha: 0.30 + (glow * 0.50)),
+                  blurRadius: 12 + (glow * 16),
+                  spreadRadius: glow * 2.5,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12.2),
+              child: Stack(
+                children: [
+                  child!,
+                  if (isSweeping)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment(slide - 0.55, -0.4),
+                              end: Alignment(slide + 0.55, 0.4),
+                              colors: [
+                                Colors.white.withValues(alpha: 0.0),
+                                Colors.white.withValues(alpha: 0.22),
+                                Colors.white.withValues(alpha: 0.62),
+                                Colors.white.withValues(alpha: 0.22),
+                                Colors.white.withValues(alpha: 0.0),
+                              ],
+                              stops: const [0.0, 0.3, 0.5, 0.7, 1.0],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: widget.onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 14.0,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 8,
+                  ),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.restaurant,
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                const Expanded(
+                  child: Text(
+                    'Pesan Sekarang',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const Icon(Icons.chevron_right, color: Colors.white, size: 20),
               ],
             ),
           ),
